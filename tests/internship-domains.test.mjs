@@ -23,5 +23,6 @@ test("internship applications offer current service domains and Other", () => {
 test("legacy internship track values remain accepted for existing applicants", () => {
   for (const track of LEGACY_INTERNSHIP_TRACKS) {
     assert.ok(APPROVED_INTERNSHIP_DOMAINS.includes(track));
+    assert.ok(!INTERNSHIP_DOMAINS.includes(track));
   }
 });

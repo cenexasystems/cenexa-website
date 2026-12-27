@@ -5,7 +5,7 @@ import { CheckCircle2, Loader2, Upload } from "lucide-react";
 import { SubmissionSuccessDialog } from "@/components/public/submission-success-dialog";
 import { buildInternshipWhatsAppMessage, buildWhatsAppUrl, formatSubmissionTimeIST } from "@/lib/whatsapp";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
-import { INTERNSHIP_DOMAINS, LEGACY_INTERNSHIP_TRACKS } from "@/lib/internship-domains";
+import { INTERNSHIP_DOMAINS } from "@/lib/internship-domains";
 
 type SavedApplication = { applicationCode: string; roleApplied: string; fullName: string; createdAt: string };
 
@@ -195,7 +195,7 @@ export function InternshipApplicationForm({
                 className={inputClass}
               >
                 <option value="">Select a service domain *</option>
-                {[...INTERNSHIP_DOMAINS, ...LEGACY_INTERNSHIP_TRACKS].map((domain) => (
+                {INTERNSHIP_DOMAINS.map((domain) => (
                   <option key={domain} value={domain}>
                     {domain}
                   </option>

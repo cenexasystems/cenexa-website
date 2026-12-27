@@ -16,13 +16,14 @@ try {
   for (const domain of ['Website Development', 'Custom & Billing Software', 'AI Automation', 'WhatsApp Chatbot', 'Digital Marketing', 'Other']) {
     assert.ok(serviceDomains.includes(domain), `internship dropdown must include ${domain}`);
   }
+  assert.ok(!serviceDomains.includes('Full Stack Web Development'), 'public dropdown must not show retired internship tracks');
   assert.equal(await page.locator('#main-content').evaluate(element => element.scrollWidth <= element.clientWidth), true, 'mobile Careers page must not overflow');
   assert.equal(await page.getByText('cenexasystems@gmail.com').count() > 0, true);
   assert.equal(await page.getByRole('heading', { name: /Full-Time Positions/ }).count(), 0);
 
   await page.getByRole('button', { name: 'Reject', exact: true }).click().catch(() => {});
   const careerEnquiry = await page.getByRole('link', { name: 'Career enquiry' }).getAttribute('href');
-  assert.ok(careerEnquiry.includes('wa.me/919994981576'));
+  assert.match(careerEnquiry, /^https:\/\/(?:wa\.me\/919994981576|web\.whatsapp\.com\/send\?phone=919994981576)/);
   assert.ok(decodeURIComponent(careerEnquiry).includes('internship'));
   await page.getByLabel('Preferred service domain').selectOption('Website Development');
   await page.getByLabel('Preferred service domain').selectOption('Meta Ads Management');
@@ -45,7 +46,7 @@ try {
   assert.equal(await page.getByText('APP-2026-SYNTHETIC-001').isVisible(), true);
   assert.equal(await page.getByText('Meta Ads Management', { exact: true }).count() > 0, true);
   const internshipWa = await page.getByRole('link', { name: 'Continue on WhatsApp' }).getAttribute('href');
-  assert.ok(internshipWa.includes('wa.me/919994981576'));
+  assert.match(internshipWa, /^https:\/\/(?:wa\.me\/919994981576|web\.whatsapp\.com\/send\?phone=919994981576)/);
   assert.ok(decodeURIComponent(internshipWa).includes('APP-2026-SYNTHETIC-001'));
   await page.unroute('**/api/public/internships');
 
@@ -64,7 +65,7 @@ try {
   for (const [slug, expectedText] of serviceSamples) {
     await page.goto(`${base}/services/${slug}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     const serviceWa = await page.getByRole('link', { name: 'Ask on WhatsApp' }).getAttribute('href');
-    assert.ok(serviceWa.includes('wa.me/919994981576'));
+    assert.match(serviceWa, /^https:\/\/(?:wa\.me\/919994981576|web\.whatsapp\.com\/send\?phone=919994981576)/);
     assert.ok(decodeURIComponent(serviceWa).includes(expectedText), `${slug} message must describe the selected service`);
   }
   await page.goto(`${base}/contact`, { waitUntil: 'domcontentloaded', timeout: 45000 });
