@@ -5,12 +5,7 @@ import { CheckCircle2, Loader2, Upload } from "lucide-react";
 import { SubmissionSuccessDialog } from "@/components/public/submission-success-dialog";
 import { buildInternshipWhatsAppMessage, buildWhatsAppUrl, formatSubmissionTimeIST } from "@/lib/whatsapp";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
-
-const APPROVED_TRACKS = [
-  "Full Stack Web Development",
-  "Meta Ads Management",
-  "AI Automation",
-] as const;
+import { INTERNSHIP_DOMAINS, LEGACY_INTERNSHIP_TRACKS } from "@/lib/internship-domains";
 
 type SavedApplication = { applicationCode: string; roleApplied: string; fullName: string; createdAt: string };
 
@@ -186,7 +181,7 @@ export function InternshipApplicationForm({
                 className={inputClass}
               />
             </Field>
-            <Field label="Preferred internship track" name="roleApplied" required error={fieldErrors.roleApplied}>
+            <Field label="Preferred service domain" name="roleApplied" required error={fieldErrors.roleApplied}>
               <select
                 name="roleApplied"
                 required
@@ -199,10 +194,10 @@ export function InternshipApplicationForm({
                 aria-describedby={fieldErrors.roleApplied ? "roleApplied-error" : undefined}
                 className={inputClass}
               >
-                <option value="">Select a track *</option>
-                {APPROVED_TRACKS.map((track) => (
-                  <option key={track} value={track}>
-                    {track}
+                <option value="">Select a service domain *</option>
+                {[...INTERNSHIP_DOMAINS, ...LEGACY_INTERNSHIP_TRACKS].map((domain) => (
+                  <option key={domain} value={domain}>
+                    {domain}
                   </option>
                 ))}
               </select>
