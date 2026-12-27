@@ -103,7 +103,7 @@ Please let me know a convenient time to connect! \u{1F60A}`;
 
 export const INTERNSHIP_ENQUIRY_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
 
-I'm interested in your Internship Program and would like to know more about the available tracks, duration and application process. \u{1F393}\u{1F680}
+I'm interested in your Internship Program and would like to know more about the available service domains, duration and application process. \u{1F393}\u{1F680}
 
 Thank you! \u{1F60A}`;
 
@@ -225,7 +225,7 @@ export function buildInternshipWhatsAppMessage(input: {
     "I have successfully submitted my application for your internship program. \u{2705}",
     "",
     `\u{1F393} Name: ${input.name}`,
-    `\u{1F4BC} Internship Track: ${input.track}`,
+    `\u{1F4BC} Internship Domain: ${input.track}`,
     `\u{1F4C4} Application Reference: ${input.reference}`,
     `\u{1F4C5} Submitted On: ${input.submittedAt}`,
     "",

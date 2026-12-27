@@ -10,17 +10,18 @@ try {
 
   await page.goto(`${base}/careers`, { waitUntil: 'domcontentloaded', timeout: 45000 });
   assert.equal(await page.getByRole('heading', { name: 'Build real projects. Grow your career.' }).count(), 1);
-  assert.equal(await page.getByRole('heading', { name: 'Find your internship track' }).count(), 1);
   assert.equal(await page.getByRole('heading', { name: 'Application details' }).count(), 1);
+  assert.equal(await page.getByLabel('Preferred service domain').count(), 1);
   assert.equal(await page.locator('#main-content').evaluate(element => element.scrollWidth <= element.clientWidth), true, 'mobile Careers page must not overflow');
   assert.equal(await page.getByText('cenexasystems@gmail.com').count() > 0, true);
   assert.equal(await page.getByRole('heading', { name: /Full-Time Positions/ }).count(), 0);
 
   await page.getByRole('button', { name: 'Reject', exact: true }).click().catch(() => {});
-  const firstApply = page.getByRole('button', { name: 'Apply for this track' }).first();
-  await firstApply.click();
-  assert.equal(await page.getByLabel('Preferred internship track').inputValue(), 'Full Stack Web Development');
-  await page.getByLabel('Preferred internship track').selectOption('Meta Ads Management');
+  const careerEnquiry = await page.getByRole('link', { name: 'Career enquiry' }).getAttribute('href');
+  assert.ok(careerEnquiry.includes('wa.me/919994981576'));
+  assert.ok(decodeURIComponent(careerEnquiry).includes('internship'));
+  await page.getByLabel('Preferred service domain').selectOption('Website Development');
+  await page.getByLabel('Preferred service domain').selectOption('Meta Ads Management');
   await page.getByLabel('Full name').fill('UI Synthetic Applicant');
   await page.getByLabel('Email address').fill('not-an-email');
   await page.getByLabel('Email address').blur();
@@ -90,7 +91,7 @@ try {
   assert.equal(unauthorizedResume.status(), 401);
 
   assert.deepEqual(errors, [], 'no uncaught client errors');
-  console.log('PASS Careers responsive layout, track preselection, client validation, stubbed success UI, WhatsApp reference, contact email, inquiry failure retention, save-confirmation UI, invalid PDF rejection, unauthorized resume denial. Database persistence and administrator retrieval were not simulated as runtime success.');
+  console.log('PASS Careers responsive layout, service-domain selection, working WhatsApp career enquiry, client validation, stubbed success UI, WhatsApp reference, contact email, inquiry failure retention, save-confirmation UI, invalid PDF rejection, unauthorized resume denial. Database persistence and administrator retrieval were not simulated as runtime success.');
 } finally {
   await browser.close();
 }
