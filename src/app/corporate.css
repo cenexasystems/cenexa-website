@@ -360,18 +360,23 @@
 .career-contact-card a { display: flex; min-width: 0; align-items: center; gap: 11px; color: #303b48; font-size: 14px; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
 .career-contact-card a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .career-contact-card a svg { width: 20px; height: 20px; flex: 0 0 20px; color: #175cff; stroke-width: 2; }
-.career-form-card { padding: 24px; box-shadow: 0 8px 24px #17365e0b; scroll-margin-top: 92px; }
-.career-form-heading { padding-bottom: 16px; border-bottom: 1px solid #e6edf6; }
+.career-form-card { padding: 20px; box-shadow: 0 8px 24px #17365e0b; scroll-margin-top: 92px; }
+.career-form-heading { padding-bottom: 12px; border-bottom: 1px solid #e6edf6; }
 .career-form-heading .career-eyebrow { margin-bottom: 6px; }
-.career-form-heading h2 { margin: 0; font-size: 26px; letter-spacing: -.045em; line-height: 1.2; }
-.career-form-heading > p:last-child { margin: 6px 0 0; color: #64758b; font-size: 14px; line-height: 1.5; }
-.career-application-form { display: grid; gap: 14px; padding-top: 14px; color: #27384b; font-size: 13px; }
+.career-form-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.045em; line-height: 1.2; }
+.career-form-heading > p:last-child { margin: 4px 0 0; color: #64758b; font-size: 13px; line-height: 1.45; }
+.career-application-form { display: grid; gap: 10px; padding-top: 12px; color: #27384b; font-size: 13px; }
 .career-application-form label { min-width: 0; }
 .career-application-form input:focus-visible,.career-application-form select:focus-visible { outline: 2px solid #175cff66; outline-offset: 1px; }
-.career-application-form [role="alert"] { padding: 10px 12px; border-radius: 9px; background: #fff1f2; color: #b4233c; font-size: 12px; }
-.career-resume-input { display: block; width: 100%; min-width: 0; border: 1px solid #dce4ef; border-radius: 9px; background: #f8faff; padding: 9px; color: #52657d; font-size: 12px; }
-.career-resume-input::file-selector-button { max-width: 100%; margin-right: 10px; border: 1px solid #d4dfef; border-radius: 7px; background: white; padding: 7px 10px; color: #304967; font: inherit; font-weight: 700; cursor: pointer; }
-.career-submit-button { display: inline-flex; min-height: 44px; width: 100%; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 9px; background: #175cff; padding: 0 18px; color: white; font-size: 14px; font-weight: 700; cursor: pointer; }
+.career-application-form [role="alert"] { padding: 8px 10px; border-radius: 8px; background: #fff1f2; color: #b4233c; font-size: 12px; }
+.career-resume-input { display: block; width: 100%; min-width: 0; border: 1px solid #dce4ef; border-radius: 8px; background: #f8faff; padding: 6px 8px; color: #52657d; font-size: 12px; }
+.career-resume-input::file-selector-button { max-width: 100%; margin-right: 10px; border: 1px solid #d4dfef; border-radius: 6px; background: white; padding: 5px 10px; color: #304967; font: inherit; font-weight: 700; cursor: pointer; }
+.career-submit-button { display: inline-flex; min-height: 38px; height: 38px; width: auto; justify-self: start; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 8px; background: #175cff; padding: 0 20px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
+@media (max-width: 639px) {
+  .career-form-card { padding: 16px; }
+  .career-application-form { gap: 12px; }
+  .career-submit-button { min-height: 44px; height: 44px; width: 100%; font-size: 14px; }
+}
 .career-submit-button:hover:not(:disabled) { background: #1049d2; }
 .career-submit-button:focus-visible { outline: 2px solid #175cff; outline-offset: 3px; }
 .career-consultation { width: min(var(--cx-width),calc(100% - 48px)); margin: 48px auto 0; }
@@ -408,14 +413,15 @@
   .career-application-layout { grid-template-columns: 1fr; gap: 14px; }
   .career-information-column { gap: 12px; }
   .career-information-card,.career-contact-card,.career-form-card { border-radius: 14px; }
-  .career-information-card,.career-contact-card,.career-form-card { padding: 18px; }
+  .career-information-card,.career-contact-card { padding: 18px; }
+  .career-form-card { padding: 16px; }
   .career-information-card h2,.career-contact-card h2 { font-size: 21px; }
   .career-information-intro { font-size: 14px; }
   .career-information-card li { font-size: 14px; }
   .career-contact-card { gap: 14px; }
-  .career-form-heading h2 { font-size: 24px; }
-  .career-application-form { gap: 16px; }
-  .career-application-form > div.grid { gap: 14px; }
+  .career-form-heading h2 { font-size: 21px; }
+  .career-application-form { gap: 12px; }
+  .career-application-form > div.grid { gap: 12px; }
   .career-consultation { width: calc(100% - 36px); margin-top: 32px; }
   .career-page .cx-cta-band { margin-bottom: 32px; }
 }
@@ -3551,20 +3557,27 @@
 .service-select-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 9px 12px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #ffffff;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #1e293b;
   width: 100%;
   box-sizing: border-box;
+}
+@media (max-width: 639px) {
+  .service-select-card {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
 }
 
 .service-select-card:hover {

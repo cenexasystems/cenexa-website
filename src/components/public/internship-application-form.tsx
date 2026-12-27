@@ -170,7 +170,7 @@ export function InternshipApplicationForm({
               {error}
             </div>
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2.5">
             <Field label="Full name" name="fullName" required error={fieldErrors.fullName}>
               <input
                 type="text"
@@ -207,7 +207,7 @@ export function InternshipApplicationForm({
               </select>
             </Field>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2.5">
             <Field label="Phone number" name="phone" required error={fieldErrors.phone}>
               <input
                 type="tel"
@@ -235,7 +235,7 @@ export function InternshipApplicationForm({
               />
             </Field>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2.5">
             <Field label="College or institution" name="college" required error={fieldErrors.college}>
               <input
                 type="text"
@@ -261,7 +261,7 @@ export function InternshipApplicationForm({
             </Field>
           </div>
           <div>
-            <label htmlFor="internship-resume-input" className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label htmlFor="internship-resume-input" className="block text-[13px] sm:text-xs font-semibold text-slate-700 mb-1">
               Resume (PDF only, max 10 MB) <span className="text-rose-600">*</span>
             </label>
             <input
@@ -318,7 +318,7 @@ export function InternshipApplicationForm({
 }
 
 const inputClass =
-  "h-11 w-full min-w-0 px-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#175cff] focus:ring-2 focus:ring-[#175cff]/15";
+  "h-11 sm:h-9 w-full min-w-0 px-3 sm:px-2.5 rounded-lg border border-slate-200 bg-white text-base sm:text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#175cff] focus:ring-2 focus:ring-[#175cff]/15";
 
 function Field({
   label,
@@ -335,7 +335,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+      <span className="mb-1 block text-[13px] sm:text-xs font-semibold text-slate-700">
         {label}
         {required && <span className="text-rose-600"> *</span>}
       </span>
