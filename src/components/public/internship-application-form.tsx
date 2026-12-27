@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, FileText, Loader2, Upload } from "lucide-react";
+import { CheckCircle2, Loader2, Upload } from "lucide-react";
 import { SubmissionSuccessDialog } from "@/components/public/submission-success-dialog";
 import { buildInternshipWhatsAppMessage, buildWhatsAppUrl, formatSubmissionTimeIST } from "@/lib/whatsapp";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
@@ -37,6 +37,7 @@ export function InternshipApplicationForm({
   const [dialogOpen, setDialogOpen] = useState(false);
   const submissionId = useRef<string>("");
   const submittingRef = useRef(false);
+  const resumeInputRef = useRef<HTMLInputElement>(null);
 
   const fieldError = (form: HTMLFormElement, name: string): string | null => {
     const field = form.elements.namedItem(name);
@@ -265,6 +266,7 @@ export function InternshipApplicationForm({
               Resume (PDF only, max 10 MB) <span className="text-rose-600">*</span>
             </label>
             <input
+              ref={resumeInputRef}
               id="internship-resume-input"
               type="file"
               name="resume"
@@ -274,15 +276,23 @@ export function InternshipApplicationForm({
                 setResumeFile(event.target.files?.[0] || null);
                 setError(null);
               }}
-              className="career-resume-input"
+              className="sr-only"
             />
-            {resumeFile && (
-              <p className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
-                <FileText size={12} aria-hidden="true" />
-                <span className="truncate">{resumeFile.name}</span>
-                <span className="shrink-0 text-slate-500">({(resumeFile.size / 1024 / 1024).toFixed(2)} MB)</span>
-              </p>
-            )}
+            <div className="flex items-center gap-2.5 w-full max-w-[360px]">
+              <button
+                type="button"
+                onClick={() => resumeInputRef.current?.click()}
+                className="inline-flex h-11 sm:h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175cff] transition-colors cursor-pointer"
+              >
+                <Upload size={14} aria-hidden="true" />
+                {resumeFile ? "Change PDF" : "Choose PDF"}
+              </button>
+              <span className="min-w-0 flex-1 truncate text-xs text-slate-600">
+                {resumeFile
+                  ? `${resumeFile.name} (${(resumeFile.size / 1024 / 1024).toFixed(2)} MB)`
+                  : "No file selected"}
+              </span>
+            </div>
           </div>
           <label className="flex items-start gap-2 text-[11px] text-slate-600">
             <input type="checkbox" name="consent" required className="mt-0.5 shrink-0" />

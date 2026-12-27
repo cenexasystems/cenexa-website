@@ -44,15 +44,7 @@ export function buildWhatsAppUrl(message: string, number = DEFAULT_WHATSAPP_NUMB
   );
 }
 
-export const GENERAL_PUBLIC_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
-
-I'm interested in exploring your technology and digital solutions to take my business to the next level. \u{1F680}
-
-I'd love to connect with your team to discuss my requirements, available services and pricing.
-
-Looking forward to building something great together! \u{1F91D}
-
-Thank you.`;
+export const GENERAL_PUBLIC_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}\nI'm interested in your services. Let's connect! \u{1F60A}`;
 
 export const SERVICES_HUB_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
 

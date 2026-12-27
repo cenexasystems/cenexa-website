@@ -13,34 +13,18 @@ const SERVICES_LIST = [
 ] as const;
 
 const COUNTRY_CODES = [
-  { code: "+91", label: "+91 (India)" },
-  { code: "+65", label: "+65 (Singapore)" },
-  { code: "+60", label: "+60 (Malaysia)" },
-  { code: "+66", label: "+66 (Thailand)" },
-  { code: "+94", label: "+94 (Sri Lanka)" },
-  { code: "+1",  label: "+1 (USA / Canada)" },
-  { code: "+971", label: "+971 (UAE)" },
-  { code: "+965", label: "+965 (Kuwait)" },
-  { code: "+974", label: "+974 (Qatar)" },
-  { code: "+61", label: "+61 (Australia)" },
-  { code: "+44", label: "+44 (UK)" },
-];
-
-const COUNTRIES = [
-  "India",
-  "Singapore",
-  "Malaysia",
-  "Thailand",
-  "Sri Lanka",
-  "USA",
-  "Canada",
-  "South Africa",
-  "UAE",
-  "Kuwait",
-  "Qatar",
-  "Australia",
-  "United Kingdom",
-  "Other",
+  { code: "+91", country: "India", label: "India (+91)" },
+  { code: "+65", country: "Singapore", label: "Singapore (+65)" },
+  { code: "+60", country: "Malaysia", label: "Malaysia (+60)" },
+  { code: "+66", country: "Thailand", label: "Thailand (+66)" },
+  { code: "+94", country: "Sri Lanka", label: "Sri Lanka (+94)" },
+  { code: "+1", country: "USA / Canada", label: "USA / Canada (+1)" },
+  { code: "+971", country: "UAE", label: "UAE (+971)" },
+  { code: "+966", country: "Saudi Arabia", label: "Saudi Arabia (+966)" },
+  { code: "+965", country: "Kuwait", label: "Kuwait (+965)" },
+  { code: "+974", country: "Qatar", label: "Qatar (+974)" },
+  { code: "+61", country: "Australia", label: "Australia (+61)" },
+  { code: "+44", country: "United Kingdom", label: "United Kingdom (+44)" },
 ];
 
 export function ConsultationForm() {
@@ -190,46 +174,29 @@ export function ConsultationForm() {
             />
           </div>
 
-          {/* Country */}
-          <div className="space-y-1">
-            <label className="block text-[13px] sm:text-xs font-semibold text-slate-700">
-              Country *
-            </label>
-            <select
-              required
-              value={country}
-              onChange={(e) => { const selected = e.target.value; setCountry(selected); const codes: Record<string, string> = { India: "+91", Singapore: "+65", Malaysia: "+60", Thailand: "+66", "Sri Lanka": "+94", USA: "+1", Canada: "+1", UAE: "+971", Kuwait: "+965", Qatar: "+974", Australia: "+61", "United Kingdom": "+44" }; if (codes[selected]) setCountryCode(codes[selected]); }}
-              className="w-full h-11 sm:h-9 px-3 sm:px-2.5 rounded-lg border border-slate-200 text-base sm:text-[13px] text-slate-800 bg-white focus:outline-none focus:border-[#124BFF] focus:ring-2 focus:ring-[#124BFF]/20 transition-all cursor-pointer"
-            >
-              <option value="" disabled>
-                Select country
-              </option>
-              {COUNTRIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Phone / WhatsApp with Country Code Selector */}
-          <div className="space-y-1 sm:col-span-2">
+          <div className="space-y-1">
             <label className="block text-[13px] sm:text-xs font-semibold text-slate-700">
               Phone / WhatsApp *
             </label>
             <div className="flex items-center gap-2">
-              <div className="relative shrink-0 w-[86px] h-11 sm:h-9">
+              <div className="relative shrink-0 w-[92px] h-11 sm:h-9">
                 <div
                   aria-hidden="true"
                   className="w-full h-full px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-[13px] font-semibold text-slate-800 flex items-center justify-between gap-1 pointer-events-none"
                 >
-                  <span className="truncate">{countryCode}</span>
+                  <span className="whitespace-nowrap">{countryCode}</span>
                   <ChevronDown size={13} className="text-slate-500 shrink-0" />
                 </div>
                 <select
                   aria-label="Country Dial Code"
                   value={countryCode}
-                  onChange={(e) => { setCountryCode(e.target.value); const selected = COUNTRY_CODES.find((item) => item.code === e.target.value); if (selected) setCountry(selected.label.includes("USA") ? "USA" : selected.label.match(/\(([^)]+)\)/)?.[1] || country); }}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    setCountryCode(nextCode);
+                    const selected = COUNTRY_CODES.find((item) => item.code === nextCode);
+                    if (selected) setCountry(selected.country);
+                  }}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 >
                   {COUNTRY_CODES.map((item) => (
