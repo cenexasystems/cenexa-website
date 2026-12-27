@@ -19,6 +19,8 @@ const MARGIN = 32;
 const INK = rgb(0.08, 0.09, 0.11);
 const MUTED = rgb(0.27, 0.29, 0.32);
 const RULE = rgb(0.67, 0.69, 0.72);
+const CENEXA_BLUE = rgb(0.09, 0.36, 1);
+const TABLE_HEADER_BG = rgb(0.93, 0.96, 1);
 
 const value = (input: unknown) => String(input ?? "").trim();
 const money = (paise: number) => `₹${(Number(paise || 0) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -168,7 +170,7 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
     const titleHeight = 27;
     const titleText = continued ? `${title} - CONTINUED` : title;
     const titleSize = 14;
-    page.drawText(titleText, { x: left + (docWidth - bold.widthOfTextAtSize(titleText, titleSize)) / 2, y: top - 19, size: titleSize, font: bold, color: INK });
+    page.drawText(titleText, { x: left + (docWidth - bold.widthOfTextAtSize(titleText, titleSize)) / 2, y: top - 19, size: titleSize, font: bold, color: CENEXA_BLUE });
     if (!continued && isDraft) {
       const previewLabel = "UNISSUED PREVIEW";
       page.drawText(previewLabel, { x: right - 10 - regular.widthOfTextAtSize(previewLabel, 7), y: top - 18, size: 7, font: regular, color: MUTED });
@@ -189,16 +191,17 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
     } else {
       const headerHeight = 124;
       const splitX = bodyLeft + bodyWidth * 0.6;
-      const logoMaxWidth = 136;
-      const logoMaxHeight = 30;
+      const logoMaxWidth = 66;
+      const logoMaxHeight = 66;
       const scale = Math.min(logoMaxWidth / logo.width, logoMaxHeight / logo.height);
       const logoWidth = logo.width * scale;
       const logoHeight = logo.height * scale;
-      const companyX = bodyLeft + 12;
-      page.drawImage(logo, { x: companyX, y: top - 12 - logoHeight, width: logoWidth, height: logoHeight });
+      const logoX = bodyLeft + 14;
+      const logoY = top - (headerHeight + logoHeight) / 2;
+      page.drawImage(logo, { x: logoX, y: logoY, width: logoWidth, height: logoHeight });
 
-      const companyWidth = splitX - companyX - 14;
-      let companyTop = top - 48;
+      const companyX = logoX + logoWidth + 13;
+      const companyWidth = splitX - companyX - 12;
       const companyDetails: Array<{ text: string; size: number; font: PDFFont; color: typeof INK }> = [
         { text: companyName, size: 12.5, font: bold, color: INK },
         ...(value(company.gstin) ? [{ text: `GSTIN: ${value(company.gstin)}`, size: 8.3, font: regular, color: INK }] : []),
@@ -206,10 +209,18 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
         ...(value(company.phone) ? [{ text: `Mobile: ${value(company.phone)}`, size: 8.3, font: regular, color: INK }] : []),
         ...(value(company.email) ? [{ text: value(company.email), size: 8.3, font: regular, color: INK }] : []),
       ];
-      for (const detail of companyDetails) {
-        const lines = wrap(detail.text, detail.font, detail.size, companyWidth);
-        drawWrapped(page, lines, companyX, companyTop, detail.font, detail.size, detail.size + 2, detail.color, companyWidth);
-        companyTop -= lines.length * (detail.size + 2) + 2;
+      const wrappedDetails = companyDetails.map((detail) => ({
+        ...detail,
+        lines: wrap(detail.text, detail.font, detail.size, companyWidth),
+      }));
+      const companyBlockHeight = wrappedDetails.reduce(
+        (height, detail) => height + detail.lines.length * (detail.size + 2) + 2,
+        0,
+      );
+      let companyTop = top - Math.max(14, (headerHeight - companyBlockHeight) / 2);
+      for (const detail of wrappedDetails) {
+        drawWrapped(page, detail.lines, companyX, companyTop, detail.font, detail.size, detail.size + 2, detail.color, companyWidth);
+        companyTop -= detail.lines.length * (detail.size + 2) + 2;
       }
 
       vline(page, splitX, top, top - headerHeight);
@@ -262,6 +273,7 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
     const tableTop = top;
     const tableHeaderHeight = 25;
     const tableBottomHeader = tableTop - tableHeaderHeight;
+    page.drawRectangle({ x: bodyLeft, y: tableBottomHeader, width: bodyWidth, height: tableHeaderHeight, color: TABLE_HEADER_BG });
     let colX = bodyLeft;
     vline(page, bodyLeft, tableTop, tableBottomHeader);
     const headers = ["#", "Service Description", "Rate", "Qty", "Amount"];
@@ -294,7 +306,7 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
   });
 
   const countText = `Total Services / Qty: ${items.length} / ${items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}`;
-  const summaryHeight = 27 + totals.reduce((height, row) => height + (row.emphasis ? 18 : 15), 0);
+  const summaryHeight = 27 + totals.reduce((height, row) => height + (row.emphasis ? 19 : 15), 0);
   const amountInWords = numberToIndianRupeesWords(invoice.totalPaise / 100)
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
   const words = `Amount in words: INR ${amountInWords}`;
@@ -367,10 +379,10 @@ export async function generateInvoicePdf(raw: InvoicePdfInput, logoBytes?: Uint8
   const labelFontSize = 9;
   const labelWidth = bodyWidth * 0.31;
   for (const row of totals) {
-    const rowHeight = row.emphasis ? 18 : 15;
+    const rowHeight = row.emphasis ? 19 : 15;
     if (row.separator) hline(page, summaryX, summaryRight, summaryY - 1, row.emphasis === "total" ? 0.65 : 0.5);
     const font = row.emphasis ? bold : regular;
-    const size = row.emphasis === "total" ? 11.5 : row.emphasis === "balance" ? 10.5 : labelFontSize;
+    const size = row.emphasis === "total" ? 11.5 : row.emphasis === "balance" ? 11.5 : labelFontSize;
     page.drawText(row.label, { x: summaryX + 4, y: summaryY - size - 2, size, font, color: INK, maxWidth: labelWidth });
     const amountWidth = font.widthOfTextAtSize(row.amount, row.emphasis ? size : amountFontSize);
     page.drawText(row.amount, { x: summaryRight - amountWidth, y: summaryY - size - 2, size: row.emphasis ? size : amountFontSize, font, color: INK });
