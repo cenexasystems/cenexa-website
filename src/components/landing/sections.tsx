@@ -38,7 +38,7 @@ export function HeroSection() {
             We build the technology and marketing that{" "}
             <span>grow your business.</span>
           </h1>
-          <p className="cx-hero__description">
+          <p className="cx-hero__description cx-public-description">
             Websites, custom &amp; billing software, AI automation, WhatsApp chatbots and Meta advertising. One team, serving businesses across 11 markets worldwide.
           </p>
           <div className="cx-hero__actions">

@@ -41,8 +41,8 @@ export const serviceHeroVisuals: Record<ServiceSlug, ServiceHeroVisual> = {
 
 export const secondaryServiceVisuals = {
   billingSoftware: {
-    src: "/images/hero/billing-software.webp",
-    alt: "Invoice, inventory, and payment status cards interface",
+    src: "/images/hero/billing-operations-3d.webp",
+    alt: "3D billing operations illustration with an invoice clipboard, inventory boxes, and a payment terminal",
   },
   whatsappChatbot: {
     src: "/images/hero/whatsapp-customer-automation.webp",

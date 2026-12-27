@@ -87,6 +87,12 @@ const splitCapabilities: Partial<Record<ServiceSlug, Partial<Record<number, { ti
   },
 };
 
+const publicDescriptionSlugs = new Set<ServiceSlug>([
+  "website-development",
+  "custom-billing-software",
+  "ai-automation-whatsapp-chatbots",
+]);
+
 export async function ServicePage({ slug }: { slug: ServiceSlug }) {
   const service = serviceDetails[slug];
   const serviceMeta = services.find((item) => item.slug === slug);
@@ -99,6 +105,7 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
         eyebrow={service.eyebrow}
         title={service.title}
         description={service.description}
+        descriptionClassName={publicDescriptionSlugs.has(slug) ? "cx-public-description" : undefined}
         visual={serviceHeroVisuals[slug]}
         breadcrumbItems={[{ label: "Services", href: "/services" }, { label: serviceMeta?.title ?? service.title }]}
       >
@@ -112,11 +119,11 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
         <Fragment key={showcase.title}>
         {index === 1 && slug === "custom-billing-software" && (
         <section className="cx-content-section cx-container" aria-label="Billing and inventory module overview">
-          <div className="cx-two-column items-center">
+          <div className="cx-two-column cx-billing-operations__grid items-center">
             <div>
               <p className="cx-eyebrow">Connected operations &amp; GST billing</p>
               <h2 className="cx-display-title">One system for daily workflows, invoicing and stock.</h2>
-              <p className="cx-body-large mt-4">
+              <p className="cx-body-large cx-public-description mt-4">
                 Combine tailored industry software with reliable GST invoicing, receipt tracking, inventory alerts and multi-branch reporting without switching between disconnected tools.
               </p>
             </div>
@@ -124,9 +131,10 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
               <Image
                 src={secondaryServiceVisuals.billingSoftware.src}
                 alt={secondaryServiceVisuals.billingSoftware.alt}
-                width={900}
-                height={620}
-                className="w-full max-w-[480px] h-auto object-contain"
+                width={1377}
+                height={1066}
+                sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 900px) 480px, (max-width: 1199px) 42vw, 480px"
+                className="cx-billing-operations__illustration w-full max-w-[480px] h-auto object-contain"
               />
             </div>
           </div>
@@ -150,7 +158,7 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
               <div>
                 <p className="cx-eyebrow">24/7 WhatsApp &amp; workflow automation</p>
                 <h2 className="cx-display-title">From instant customer replies to automated follow-ups.</h2>
-                <p className="cx-body-large mt-4">
+                <p className="cx-body-large cx-public-description mt-4">
                   Qualify leads, answer common questions, route enquiries, send automated reminders and hand off complex conversations to your team on WhatsApp with full visibility.
                 </p>
               </div>

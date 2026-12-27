@@ -26,6 +26,7 @@ export function PageHero({
   eyebrow,
   title,
   description,
+  descriptionClassName,
   children,
   tone = "blue",
   visual,
@@ -36,6 +37,7 @@ export function PageHero({
   eyebrow: string;
   title: string;
   description: string;
+  descriptionClassName?: string;
   children?: React.ReactNode;
   tone?: "blue" | "dark";
   visual?: ServiceHeroVisual;
@@ -51,7 +53,7 @@ export function PageHero({
           <div>
             <p className="cx-eyebrow">{eyebrow}</p>
             <h1>{title}</h1>
-            <p className="cx-page-hero__description">{description}</p>
+            <p className={`cx-page-hero__description${descriptionClassName ? ` ${descriptionClassName}` : ""}`}>{description}</p>
             {children && <div className="cx-page-hero__actions">{children}</div>}
           </div>
           <div className={`cx-page-hero__art${visual ? " cx-page-hero__art--illustrated" : ""}${visual?.variant ? ` cx-page-hero__art--${visual.variant}` : ""}${visualMode ? " cx-page-hero__art--native" : ""}${serviceLinks ? " cx-page-hero__art--services" : ""}`}>

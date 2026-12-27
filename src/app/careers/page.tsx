@@ -31,7 +31,7 @@ export default async function CareersPage() {
             <div className="career-hero__copy">
               <p className="career-eyebrow">Careers at Cenexa</p>
               <h1>Build real projects. Grow your career.</h1>
-              <p className="career-hero__description">
+              <p className="career-hero__description cx-public-description">
                 Build practical skills through hands-on work in software development, automation and digital marketing.
               </p>
               <div className="career-hero__actions">

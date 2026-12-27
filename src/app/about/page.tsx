@@ -24,6 +24,7 @@ export default function AboutPage() {
         eyebrow="About Cenexa Systems · Est. 2019"
         title="Technology and marketing, under one roof."
         description="Founded in 2019, Cenexa Systems builds high-performance digital foundations, custom business software, billing systems and automated marketing engines for growing businesses worldwide."
+        descriptionClassName="cx-public-description"
         visual={pageHeroVisuals.about}
       >
         <Link href="/contact" className="cx-button cx-button--light">
@@ -39,10 +40,10 @@ export default function AboutPage() {
             <h2 className="cx-display-title">One connected team for the work that moves a business forward.</h2>
           </div>
           <div className="cx-copy-stack">
-            <p>
+            <p className="cx-public-description">
               Established in 2019, Cenexa Systems brings technology and marketing together because the strongest growth work is rarely isolated. A corporate website, internal business software, billing workflow, WhatsApp automation and marketing campaign should make sense as cohesive parts of the same operating model.
             </p>
-            <p>
+            <p className="cx-public-description">
               We start with the way your team works today, then shape practical improvements that can be easily understood, reviewed and scaled over time.
             </p>
           </div>

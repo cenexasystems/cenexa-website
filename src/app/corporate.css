@@ -4404,3 +4404,26 @@
 @media (max-width: 1023px) {
   .corporate-page .corporate-header__links { display: none; }
 }
+/* Approved blue-gray descriptive copy for the selected public-page hierarchies. */
+.corporate-page .cx-public-description,
+.corporate-page .cx-hero .cx-public-description {
+  color: #49658b;
+  font-family: var(--cx-body);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.65;
+  text-align: start;
+  word-spacing: normal;
+}
+
+.corporate-page .cx-billing-operations__grid {
+  align-items: center;
+}
+
+@media (max-width: 620px) {
+  .corporate-page .cx-public-description,
+  .corporate-page .cx-hero .cx-public-description {
+    font-size: 16px;
+  }
+}

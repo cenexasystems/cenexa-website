@@ -18,6 +18,7 @@ export default function ProcessPage() {
         eyebrow="How we work"
         title="A simple process, from first call to long-term growth."
         description="Clear scope, useful checkpoints and a shared understanding of what happens next."
+        descriptionClassName="cx-public-description"
         visual={pageHeroVisuals.process}
       >
         <Link href="/contact" className="cx-button cx-button--light">

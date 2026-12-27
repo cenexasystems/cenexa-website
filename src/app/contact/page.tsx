@@ -32,7 +32,7 @@ export default async function ContactPage() {
                   Let&apos;s build something{" "}
                   <span className="text-[#124BFF]">great together.</span>
                 </h1>
-                <p className="text-slate-600 text-sm mt-2.5 leading-relaxed max-w-lg">
+                <p className="cx-public-description mt-2.5 max-w-lg">
                   Tell us about your business and what you are looking to achieve.
                   We&apos;ll help you find the right technology and marketing solutions.
                 </p>
