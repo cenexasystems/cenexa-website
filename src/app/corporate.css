@@ -4010,16 +4010,35 @@
 @media (min-width: 1024px) {
   .cx-showcase-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.public-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  min-height: 44px;
-  border-radius: 10px;
-  font-size: 15px;
+.public-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
+  min-height: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.public-form textarea {
+  min-height: 84px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 .public-form label:not(.service-select-card) { color: var(--cenexa-text); }
-.public-form label > span:first-child { font-size: 14px; font-weight: 600; }
+.public-form label > span:first-child { font-size: 12px; font-weight: 600; }
 .public-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--cenexa-blue); outline-offset: 2px; }
-.public-form .career-resume-input { min-height: 44px; padding: 8px 10px; background: var(--cenexa-blue-soft); }
-.public-form .career-resume-input::file-selector-button { min-height: 32px; color: var(--cenexa-blue-dark); }
+.public-form .career-resume-input { min-height: 36px; padding: 5px 8px; border-radius: 8px; background: var(--cenexa-blue-soft); font-size: 12px; }
+.public-form .career-resume-input::file-selector-button { min-height: 24px; color: var(--cenexa-blue-dark); }
+@media (max-width: 639px) {
+  .public-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) {
+    min-height: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+  .public-form textarea {
+    min-height: 88px;
+    font-size: 16px;
+  }
+  .public-form label > span:first-child { font-size: 13px; }
+  .public-form .career-resume-input { min-height: 44px; padding: 7px 10px; }
+}
 
 .corporate-page .cx-page-hero {
   padding-block: var(--space-4) var(--space-10);
