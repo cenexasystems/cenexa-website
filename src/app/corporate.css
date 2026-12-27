@@ -4371,3 +4371,36 @@
     will-change: transform, opacity;
   }
 }
+
+/* Keep the public navigation centered with the menu control on the right. */
+.corporate-page .corporate-header__bar {
+  position: relative;
+  justify-content: space-between;
+}
+.corporate-page .corporate-brand {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  margin: 0;
+}
+.corporate-page .corporate-header__links {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+}
+.corporate-page .corporate-menu-toggle {
+  position: relative;
+  z-index: 2;
+  order: 0;
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+}
+.corporate-page .corporate-expanded-menu {
+  right: 0;
+  left: auto;
+}
+@media (max-width: 1023px) {
+  .corporate-page .corporate-header__links { display: none; }
+}
