@@ -4,6 +4,7 @@ import { verifyAdminApiRequest } from "@/lib/auth/verify-admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateInvoicePdf } from "@/lib/pdf/invoice-pdf";
 import { getCenexaInvoiceLogoBytes } from "@/lib/pdf/cenexa-invoice-logo";
+import { formatCompanyAddress, resolvePlaceOfSupply } from "@/lib/admin-controls/place-of-supply";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ const schema = z.object({
   gstEnabled: z.boolean().default(false),
   gstType: z.enum(["INTRA_STATE", "INTER_STATE"]).default("INTRA_STATE"),
   gstRatePercent: z.number().min(0).max(28).default(18),
+  placeOfSupply: z.string().max(120).optional(),
   notes: z.string().max(2000).optional(),
 });
 
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = schema.parse(await request.json());
   const [customerResult, settingsResult] = await Promise.all([
-      db.from("customers").select("id, code, company_name, contact_person, phone, email, billing_address, gstin").eq("id", parsed.customerId).maybeSingle(),
+      db.from("customers").select("id, code, company_name, contact_person, phone, email, billing_address, state_region, country, gstin").eq("id", parsed.customerId).maybeSingle(),
       db.from("agency_settings").select("company_name, agency_name, legal_name, address_line1, address_city, address_state, address_pincode, address_country, gstin, phone, billing_email, support_email, bank_account_holder, bank_name, account_number, ifsc_code, bank_branch, gpay_number, upi_id").limit(1).maybeSingle(),
     ]);
     if (customerResult.error || settingsResult.error) return NextResponse.json({ error: "Could not load current invoice details. Retry preview." }, { status: 503 });
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest) {
       documentFormatVersion: "CENEXA_A4_RECTANGULAR_V1",
       companyName: String(settings.company_name || settings.agency_name || companyName).trim(),
       legalName: companyName,
-      address: String(settings.address_line1 || [settings.address_city, settings.address_state, settings.address_pincode, settings.address_country].filter(Boolean).join(", ")),
+      address: formatCompanyAddress(settings),
       email: String(settings.billing_email || settings.support_email || ""),
       phone: String(settings.phone || ""), gstin: String(settings.gstin || ""),
       bankAccountHolder: String(settings.bank_account_holder || ""),
@@ -86,10 +88,20 @@ export async function POST(request: NextRequest) {
       gpayNumber: String(settings.gpay_number || ""),
       upiId: String(settings.upi_id || ""),
     };
+    const resolvedPlaceOfSupply = resolvePlaceOfSupply({
+      explicitPlaceOfSupply: parsed.placeOfSupply,
+      customerGstin: String(customer.gstin || ""),
+      stateRegion: String(customer.state_region || ""),
+      country: String(customer.country || ""),
+      billingAddress: String(customer.billing_address || ""),
+    });
     const customerSnapshot = {
       code: String(customer.code || ""), companyName: String(customer.company_name || ""),
       contactPerson: String(customer.contact_person || ""), phone: String(customer.phone || ""),
-      email: String(customer.email || ""), billingAddress: String(customer.billing_address || ""), gstin: String(customer.gstin || ""),
+      email: String(customer.email || ""), billingAddress: String(customer.billing_address || ""),
+      stateRegion: String(customer.state_region || ""), country: String(customer.country || ""),
+      placeOfSupply: resolvedPlaceOfSupply,
+      gstin: String(customer.gstin || ""),
     };
     const items = parsed.items.map((item, index) => {
       const gross = Math.round(item.ratePaise * item.quantity);

@@ -3,25 +3,15 @@
 import type { AgencySettingsEntity } from "@/types/admin";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { recordAudit } from "./audit";
+import { formatCompanyAddress } from "@/lib/admin-controls/place-of-supply";
 
 const DEFAULT_SETTINGS_ID = "00000000-0000-0000-0000-000000000001";
 const SETTINGS_CACHE_TTL_MS = 30_000;
 let cachedSettings: { value: AgencySettingsEntity; expiresAt: number } | null = null;
 
 function mapSettingsRow(row: Record<string, unknown>): AgencySettingsEntity {
-  const addressLine1 = row.address_line1 ? String(row.address_line1) : "";
-  const addressParts = [
-    row.address_line1,
-    row.address_city,
-    row.address_state,
-    row.address_pincode,
-    row.address_country,
-  ]
-    .filter(Boolean)
-    .map(String);
-
   const displayName = String(row.company_name || row.agency_name || "Cenexa Systems");
-  const fullAddress = addressLine1 || addressParts.join(", ");
+  const fullAddress = formatCompanyAddress(row);
 
   return {
     agencyName: String(row.agency_name || displayName),

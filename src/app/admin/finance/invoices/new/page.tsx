@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { CustomerEntity, ProjectEntity, InvoiceEntity } from "@/types/admin";
 import { getCustomers } from "@/lib/data/customers";
+import { PLACE_OF_SUPPLY_OPTIONS, resolvePlaceOfSupply } from "@/lib/admin-controls/place-of-supply";
 import { getProjects } from "@/lib/data/projects";
 import { getAgencySettings } from "@/lib/data/settings";
 import { createInvoice, getInvoiceById, updateDraftInvoice } from "@/lib/data/invoices";
@@ -86,6 +87,7 @@ export default function NewInvoiceWorkspacePage() {
   // Tax settings
   const [gstMode, setGstMode] = useState<"NONE" | "INTRA_STATE" | "INTER_STATE">("NONE");
   const [gstRatePercent, setGstRatePercent] = useState<number>(18);
+  const [placeOfSupply, setPlaceOfSupply] = useState("");
   const [notes, setNotes] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -244,6 +246,7 @@ export default function NewInvoiceWorkspacePage() {
         body: JSON.stringify({
           customerId: selectedCustomerId, invoiceType, issueDate, dueDate, gstEnabled: gstMode !== "NONE",
           gstType: gstMode === "INTER_STATE" ? "INTER_STATE" : "INTRA_STATE", gstRatePercent,
+          placeOfSupply: placeOfSupply || undefined,
           notes,
           items: items.map((item) => ({
             description: item.description, ratePaise: Math.round(item.rate * 100), quantity: item.quantity,
@@ -309,6 +312,7 @@ export default function NewInvoiceWorkspacePage() {
         dueDate,
         isDraft: status === "DRAFT",
         reconcileProjectPayments: status === "ISSUED" && finalInvoiceCandidate && reconcileProjectPayments,
+        placeOfSupply: placeOfSupply || undefined,
         notes,
       };
 
@@ -427,8 +431,20 @@ export default function NewInvoiceWorkspacePage() {
               <select
                 value={selectedCustomerId}
                 onChange={(e) => {
-                  setSelectedCustomerId(e.target.value);
+                  const nextId = e.target.value;
+                  setSelectedCustomerId(nextId);
                   setSelectedProjectId("");
+                  const nextCustomer = customers.find((c) => c.id === nextId);
+                  setPlaceOfSupply(
+                    nextCustomer
+                      ? resolvePlaceOfSupply({
+                          customerGstin: nextCustomer.gstin,
+                          stateRegion: nextCustomer.stateRegion,
+                          country: nextCustomer.country,
+                          billingAddress: nextCustomer.billingAddress,
+                        })
+                      : ""
+                  );
                 }}
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:border-[#124BFF] focus:ring-2 focus:ring-[#124BFF]/20 transition-all cursor-pointer font-medium"
               >
@@ -443,6 +459,25 @@ export default function NewInvoiceWorkspacePage() {
                 <p className="text-[11px] text-slate-500">
                   {selectedCustomer.billingAddress} {selectedCustomer.gstin ? `· GSTIN: ${selectedCustomer.gstin}` : ""}
                 </p>
+              )}
+              {selectedCustomer && (
+                <div className="pt-1.5 space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-700">
+                    Place of Supply {placeOfSupply ? "" : <span className="text-amber-700">(Confirmation required to issue)</span>}
+                  </label>
+                  <select
+                    value={placeOfSupply}
+                    onChange={(e) => setPlaceOfSupply(e.target.value)}
+                    className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white"
+                  >
+                    <option value="">Select Place of Supply</option>
+                    {PLACE_OF_SUPPLY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               )}
             </div>
 

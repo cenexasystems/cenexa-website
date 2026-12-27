@@ -8,6 +8,7 @@ import { addBusinessCalendarDays, getBusinessDateString, toBusinessTimestampBoun
 import { getInvoiceRpcUnavailableMessage } from "@/lib/admin-controls/invoice-rpc-errors";
 import { createInvoiceShareUrl } from "@/lib/security/invoice-share";
 import { calculateInvoiceAmounts } from "@/lib/admin-controls/invoice-calculations";
+import { formatCompanyAddress, isValidIndianGstin, resolvePlaceOfSupply } from "@/lib/admin-controls/place-of-supply";
 
 const invoiceItemSchema = z
   .object({
@@ -52,6 +53,7 @@ const createInvoiceSchema = z.object({
   dueDate: z.string().min(1),
   paymentTerms: z.string().optional(),
   termsAndConditions: z.string().optional(),
+  placeOfSupply: z.string().max(120).optional(),
   paymentMode: z
     .enum(["CASH", "BANK_TRANSFER", "CREDIT", "SPLIT"])
     .optional(),
@@ -455,7 +457,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<InvoiceE
   const [{ data: customer }, { data: agency }] = await Promise.all([
     supabase
       .from("customers")
-      .select("id, code, company_name, contact_person, phone, email, billing_address, gstin")
+      .select("id, code, company_name, contact_person, phone, email, billing_address, state_region, country, gstin")
       .eq("id", parsed.customerId)
       .maybeSingle(),
     supabase.from("agency_settings").select("*").limit(1).maybeSingle(),
@@ -466,20 +468,29 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<InvoiceE
   }
 
   const cusRow = customer as Record<string, unknown>;
+  const customerGstinRaw = cusRow.gstin ? String(cusRow.gstin).trim().toUpperCase() : "";
+  if (customerGstinRaw && !isValidIndianGstin(customerGstinRaw) && parsed.gstEnabled) {
+    throw new Error("Customer GSTIN is invalid. Update the customer's 15-character GSTIN or issue without GST.");
+  }
+
+  const confirmedPlaceOfSupply = resolvePlaceOfSupply({
+    explicitPlaceOfSupply: parsed.placeOfSupply,
+    customerGstin: customerGstinRaw,
+    stateRegion: cusRow.state_region ? String(cusRow.state_region) : "",
+    country: cusRow.country ? String(cusRow.country) : "",
+    billingAddress: cusRow.billing_address ? String(cusRow.billing_address) : "",
+  });
+  if (!parsed.isDraft && !confirmedPlaceOfSupply) {
+    throw new Error("Place of Supply could not be determined from the customer's GSTIN, state, or address. Please confirm the Place of Supply before issuing.");
+  }
+
   const agRow = (agency || {}) as Record<string, unknown>;
   const companySnapshot = {
     // Versioned in the immutable issue snapshot so later PDF redesigns never alter old invoices.
     documentFormatVersion: "CENEXA_A4_RECTANGULAR_V1",
     companyName: String(agRow.company_name || agRow.agency_name || "Cenexa Systems"),
     legalName: String(agRow.legal_name || agRow.company_name || "Cenexa Systems"),
-    address: String(
-      agRow.address_line1 ||
-        agRow.address ||
-        [agRow.address_city, agRow.address_state, agRow.address_pincode, agRow.address_country]
-          .filter(Boolean)
-          .join(", ") ||
-        ""
-    ),
+    address: formatCompanyAddress(agRow),
     email: String(agRow.email || agRow.billing_email || agRow.support_email || ""),
     phone: String(agRow.phone || ""),
     gstin: String(agRow.gstin || ""),
@@ -499,7 +510,10 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<InvoiceE
     phone: String(cusRow.phone || ""),
     email: String(cusRow.email || ""),
     billingAddress: String(cusRow.billing_address || ""),
-    gstin: cusRow.gstin ? String(cusRow.gstin) : "",
+    stateRegion: cusRow.state_region ? String(cusRow.state_region) : "",
+    country: cusRow.country ? String(cusRow.country) : "",
+    placeOfSupply: confirmedPlaceOfSupply,
+    gstin: customerGstinRaw,
   };
 
   const { computedItems, subtotalPaise, discountPaise, cgstPaise, sgstPaise, igstPaise, totalTaxPaise, totalPaise } = calculateInvoiceAmounts(

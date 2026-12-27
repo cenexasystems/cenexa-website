@@ -5,6 +5,7 @@ import type { CustomerEntity } from "@/types/admin";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { recordAudit } from "./audit";
 import { toBusinessTimestampBounds } from "@/lib/admin-controls/date-range";
+import { isValidIndianGstin } from "@/lib/admin-controls/place-of-supply";
 
 type BusinessDivisionCode = "WEB_DEV" | "DIGITAL_MKT";
 
@@ -17,7 +18,15 @@ const customerSchema = z.object({
     z.string().email("Valid email address is required").optional()
   ),
   billingAddress: z.string().min(5, "Billing address is required"),
-  gstin: z.string().optional(),
+  gstin: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : typeof value === "string" ? value.trim().toUpperCase() : value),
+    z
+      .string()
+      .refine((value) => isValidIndianGstin(value), {
+        message: "Enter a valid 15-character GSTIN (e.g. 33AAAAA0000A1Z5), or leave blank for non-GST customers.",
+      })
+      .optional()
+  ),
   businessDivisions: z
     .array(z.enum(["WEB_DEV", "DIGITAL_MKT"]))
     .min(1, "Select at least one business division"),

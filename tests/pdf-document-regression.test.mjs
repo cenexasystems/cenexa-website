@@ -15,12 +15,14 @@ require.extensions['.ts'] = (mod, filename) => {
 const originalRequire = Module.prototype.require;
 Module.prototype.require = function (request) {
   if (request === '@/lib/utils/currency') return originalRequire.call(this, path.resolve('src/lib/utils/currency.ts'));
+  if (request === '@/lib/admin-controls/place-of-supply') return originalRequire.call(this, path.resolve('src/lib/admin-controls/place-of-supply.ts'));
   return originalRequire.call(this, request);
 };
 
 const { generateInvoicePdf } = require(path.resolve('src/lib/pdf/invoice-pdf.ts'));
 const { sanitizePdfValue } = require(path.resolve('src/lib/pdf/text.ts'));
-const symbol = new Uint8Array(fs.readFileSync(path.resolve('public/images/cenexa-symbol.png')));
+const { isValidIndianGstin, resolvePlaceOfSupply, formatCompanyAddress } = require(path.resolve('src/lib/admin-controls/place-of-supply.ts'));
+const symbol = new Uint8Array(fs.readFileSync(path.resolve('src/app/icon.png')));
 const company = {
   companyName: 'CENEXA SYSTEMS SAMPLE', legalName: 'CENEXA SYSTEMS SAMPLE',
   address: 'Sample registered address, Tamil Nadu, India', phone: '+91 90000 00000',
@@ -40,6 +42,14 @@ const makeInvoice = (overrides = {}) => ({
 
 assert.equal(sanitizePdfValue('Cenexa Systems – Sample'), 'Cenexa Systems - Sample');
 assert.equal(sanitizePdfValue('₹1,500 · approved', true), '₹1,500 | approved');
+assert.equal(isValidIndianGstin('33AAAAA0000A1Z5'), true);
+assert.equal(isValidIndianGstin('TTT'), false);
+assert.equal(resolvePlaceOfSupply({ billingAddress: 'No. 24/25, Anna Street, Madhavaram, Chennai, Tamil Nadu 600060' }), '33 - TAMIL NADU');
+assert.equal(resolvePlaceOfSupply({ billingAddress: 'ayappa nagar 5th cross street' }), '');
+assert.equal(
+  formatCompanyAddress({ address_line1: 'No. 24/25, Anna Street, Madhavaram', address_city: 'Chennai', address_state: 'Tamil Nadu', address_pincode: '600060', address_country: 'India' }),
+  'No. 24/25, Anna Street, Madhavaram, Chennai, Tamil Nadu, 600060, India'
+);
 const samples = [
   ['one-item-no-gst', makeInvoice()],
   ['three-item-gst', makeInvoice({
