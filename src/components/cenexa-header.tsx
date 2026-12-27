@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BriefcaseBusiness, Building2, ChevronDown, House, Info, Layers, Menu, X } from "lucide-react";
+import { BriefcaseBusiness, ChevronDown, House, Info, Layers, Menu, X } from "lucide-react";
 import { services } from "@/data/site";
 import { Logo } from "./ui";
 
-const mainLinks = [["Home", "/"], ["Industries", "/industries"], ["About Us", "/about"], ["Internships", "/careers"]] as const;
+const mainLinks = [["Home", "/"], ["About Us", "/about"], ["Internships", "/careers"]] as const;
 
 export function CenexaHeader() {
   const [open, setOpen] = useState<"services" | "navigation" | null>(null);
@@ -86,7 +86,6 @@ export function CenexaHeader() {
             </div>
           )}
         </div>
-        <Link href="/industries" onClick={close} aria-current={pathname === "/industries" ? "page" : undefined}><Building2 size={18} aria-hidden="true" />Industries</Link>
         <Link href="/about" onClick={close} aria-current={pathname === "/about" ? "page" : undefined}><Info size={18} aria-hidden="true" />About Us</Link>
         <Link href="/careers" onClick={close} aria-current={pathname === "/careers" ? "page" : undefined}><BriefcaseBusiness size={18} aria-hidden="true" />Internships</Link>
       </div>

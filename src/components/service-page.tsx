@@ -241,10 +241,6 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
                 <ArrowRight size={16} />
               </Link>
             ))}
-            <Link href="/industries">
-              <span>See industries</span>
-              <ArrowRight size={16} />
-            </Link>
           </div>
         </div>
       </section>

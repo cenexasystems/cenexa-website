@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUp, Check, Settings2, Shield, X } from "lucide-react";
-import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, GENERAL_PUBLIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, getWhatsAppMessageForRoute } from "@/lib/whatsapp";
 
 interface CookiePreferences {
   essential: boolean;
@@ -25,8 +26,10 @@ export function GlobalFloatingWidgets() {
   const [preferencesModalOpen, setPreferencesModalOpen] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>(DEFAULT_PREFERENCES);
 
-  // WhatsApp redirection link with client's exact prefilled message
-  const whatsappUrl = buildWhatsAppUrl(GENERAL_PUBLIC_WHATSAPP_MESSAGE, DEFAULT_WHATSAPP_NUMBER);
+  const pathname = usePathname();
+
+  // Context-specific WhatsApp redirection link for the active route
+  const whatsappUrl = buildWhatsAppUrl(getWhatsAppMessageForRoute(pathname), DEFAULT_WHATSAPP_NUMBER);
 
   // 1. Scroll listener for Back to Top (appear only after scrolling > 300px)
   useEffect(() => {

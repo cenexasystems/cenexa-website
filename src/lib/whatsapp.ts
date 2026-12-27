@@ -8,15 +8,25 @@ export function normalizeWhatsAppNumber(phone: string | undefined | null): strin
   return digits.length >= 8 && digits.length <= 15 ? digits : null;
 }
 
+/** Strips any stray U+FFFD replacement characters before encoding. */
+export function sanitizeWhatsAppMessage(message: string): string {
+  return message.replace(/\uFFFD/g, "").trim();
+}
+
 /** Builds a click-to-chat URL with exactly one UTF-8 encoding pass. */
 export function createWhatsAppUrl(phone: string, message: string): string | null {
   const recipient = normalizeWhatsAppNumber(phone);
-  if (!recipient || !message.trim()) return null;
-  return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`;
+  const cleaned = sanitizeWhatsAppMessage(message);
+  if (!recipient || !cleaned) return null;
+  return `https://wa.me/${recipient}?text=${encodeURIComponent(cleaned)}`;
 }
 
 export function buildWhatsAppUrl(message: string, number = DEFAULT_WHATSAPP_NUMBER) {
-  return createWhatsAppUrl(number, message) || `https://wa.me/${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const cleaned = sanitizeWhatsAppMessage(message);
+  return (
+    createWhatsAppUrl(number, cleaned) ||
+    `https://wa.me/${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(cleaned)}`
+  );
 }
 
 export const GENERAL_PUBLIC_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
@@ -28,6 +38,24 @@ I'd love to connect with your team to discuss my requirements, available service
 Looking forward to building something great together! \u{1F91D}
 
 Thank you.`;
+
+export const SERVICES_HUB_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'm browsing your services (Website Development, Custom & Billing Software, AI Automation & WhatsApp Chatbots, and Digital Marketing) and would like guidance on the right solution for my business. \u{1F680}
+
+Please share how we can get started! \u{1F60A}`;
+
+export const AI_AUTOMATION_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'm interested in AI Automation to streamline repetitive workflows, automate follow-ups and connect our business tools. \u{1F916}\u{26A1}
+
+I'd love to discuss implementation options, timeline and pricing. \u{1F680}`;
+
+export const WHATSAPP_CHATBOT_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'm interested in a WhatsApp Chatbot for 24/7 customer support, lead qualification and automated notifications. \u{1F4AC}\u{2705}
+
+I'd love to see how it works and discuss pricing for my business. \u{1F60A}`;
 
 export const SERVICE_WHATSAPP_MESSAGES = {
   "website-development": `Hello Cenexa Systems! \u{1F44B}
@@ -60,7 +88,60 @@ I'd love to discuss campaign strategies, audience targeting, lead generation and
 Looking forward to achieving meaningful results together! \u{1F680}`,
 } as const;
 
+export const CONSULTATION_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'd like to book a Free Consultation to discuss my business requirements, timeline and recommended technology or marketing plan. \u{1F4DE}\u{1F680}
+
+Please let me know a convenient time to connect! \u{1F60A}`;
+
+export const INTERNSHIP_ENQUIRY_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'm interested in your Internship Program and would like to know more about the available tracks, duration and application process. \u{1F393}\u{1F680}
+
+Thank you! \u{1F60A}`;
+
+export const PORTFOLIO_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I've been exploring your portfolio projects and would love to discuss building a similar solution for my business. \u{1F680}\u{2705}
+
+Please share your availability for a quick call! \u{1F4DE}`;
+
+export const ABOUT_WHATSAPP_MESSAGE = `Hello Cenexa Systems! \u{1F44B}
+
+I'd love to connect with your team to learn more about Cenexa Systems and how we can work together. \u{1F91D}\u{1F680}`;
+
 export type PublicServiceContext = keyof typeof SERVICE_WHATSAPP_MESSAGES;
+
+export function getWhatsAppMessageForRoute(pathname: string | null | undefined): string {
+  const path = (pathname || "/").toLowerCase();
+  if (path.startsWith("/services/website-development")) return SERVICE_WHATSAPP_MESSAGES["website-development"];
+  if (path.startsWith("/services/custom-billing-software") || path.startsWith("/services/custom-software") || path.startsWith("/services/billing-software")) {
+    return SERVICE_WHATSAPP_MESSAGES["custom-billing-software"];
+  }
+  if (path.startsWith("/services/ai-automation-whatsapp-chatbots")) return SERVICE_WHATSAPP_MESSAGES["ai-automation-whatsapp-chatbots"];
+  if (path.startsWith("/services/ai-automation")) return AI_AUTOMATION_WHATSAPP_MESSAGE;
+  if (path.startsWith("/services/whatsapp-chatbot")) return WHATSAPP_CHATBOT_WHATSAPP_MESSAGE;
+  if (path.startsWith("/services/digital-marketing")) return SERVICE_WHATSAPP_MESSAGES["digital-marketing"];
+  if (path.startsWith("/services")) return SERVICES_HUB_WHATSAPP_MESSAGE;
+  if (path.startsWith("/contact")) return CONSULTATION_WHATSAPP_MESSAGE;
+  if (path.startsWith("/careers")) return INTERNSHIP_ENQUIRY_WHATSAPP_MESSAGE;
+  if (path.startsWith("/portfolio")) return PORTFOLIO_WHATSAPP_MESSAGE;
+  if (path.startsWith("/about")) return ABOUT_WHATSAPP_MESSAGE;
+  return GENERAL_PUBLIC_WHATSAPP_MESSAGE;
+}
+
+export function buildPortfolioProjectWhatsAppMessage(input: {
+  title: string;
+  category?: string;
+}) {
+  return [
+    `Hello Cenexa Systems! \u{1F44B}`,
+    "",
+    `I saw *${input.title.trim()}*${input.category?.trim() ? ` (${input.category.trim()})` : ""} in your portfolio and I'm interested in a similar solution for my business. \u{1F680}`,
+    "",
+    "Could we discuss scope, timeline and pricing? \u{1F60A}",
+  ].join("\n");
+}
 
 export function buildProjectEnquiryWhatsAppMessage(input: {
   name: string;
@@ -71,7 +152,7 @@ export function buildProjectEnquiryWhatsAppMessage(input: {
   location?: string;
   requirements: string;
 }) {
-  const optional = (label: string, value?: string) => value?.trim() ? `- ${label}: ${value.trim()}` : null;
+  const optional = (label: string, value?: string) => (value?.trim() ? `- ${label}: ${value.trim()}` : null);
   return [
     "\u{1F680} *NEW PROJECT ENQUIRY*",
     "",
@@ -94,10 +175,12 @@ export function buildProjectEnquiryWhatsAppMessage(input: {
     "",
     "------------------------------",
     "",
-    "Looking forward to discussing the project with your team.",
+    "Looking forward to discussing the project with your team. \u{2705}",
     "",
-    "Thank you!",
-  ].filter((line): line is string => line !== null).join("\n");
+    "Thank you! \u{1F60A}",
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
 }
 
 /** Backward-compatible name for existing consultation message consumers. */
@@ -132,7 +215,7 @@ export function buildInternshipWhatsAppMessage(input: {
   return [
     "Hello Cenexa Systems Team! \u{1F44B}",
     "",
-    "I have successfully submitted my application for your internship program.",
+    "I have successfully submitted my application for your internship program. \u{2705}",
     "",
     `\u{1F393} Name: ${input.name}`,
     `\u{1F4BC} Internship Track: ${input.track}`,
@@ -149,15 +232,17 @@ export function buildInternshipWhatsAppMessage(input: {
 }
 
 export function formatSubmissionTimeIST(timestamp: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(new Date(timestamp)) + " IST";
+  return (
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date(timestamp)) + " IST"
+  );
 }
 
 export function configuredWhatsAppNumber(countryCode?: string, number?: string) {

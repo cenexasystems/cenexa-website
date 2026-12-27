@@ -16,7 +16,6 @@ const footerServices = services.map((service) => ({
 
 const footerCompany = [
   { label: "About Us", href: "/about" },
-  { label: "Industries", href: "/industries" },
   { label: "Our Process", href: "/process" },
   { label: "Internships", href: "/careers" },
   { label: "Contact", href: "/contact" },

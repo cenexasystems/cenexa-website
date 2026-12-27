@@ -273,7 +273,7 @@ export function IndustriesStrip() {
       <h2 id="industries-heading">Industries we serve</h2>
       <div className="cx-industry-list">
         {industryItems.map(([label, Icon]) => (
-          <Link key={label} href={`/industries?industry=${encodeURIComponent(label)}`}>
+          <Link key={label} href={`/contact?industry=${encodeURIComponent(label)}`}>
             <Icon size={19} aria-hidden="true" />
             <span>{label}</span>
           </Link>

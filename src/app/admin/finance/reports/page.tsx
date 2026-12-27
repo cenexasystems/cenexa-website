@@ -195,7 +195,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {loading && <div className="mb-4 rounded-xl border border-[#dce8ff] bg-[#f4f8ff] p-4 text-xs font-medium text-[#526182]">Loading authorized financial dataâ€¦</div>}
+      {loading && <div className="mb-4 rounded-xl border border-[#dce8ff] bg-[#f4f8ff] p-4 text-xs font-medium text-[#526182]">Loading authorized financial data…</div>}
 
       <div className="mb-4 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
         {[['overview','Overview'],['cash','Cash & Bank'],['ageing','Outstanding'],['profitability','Expenses & Profit'],['customers','Customers & Divisions']].map(([key,label]) => <button key={key} type="button" onClick={() => setActiveView(key as typeof activeView)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${activeView === key ? 'bg-[#155dfc] text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{label}</button>)}
@@ -215,14 +215,14 @@ export default function ReportsPage() {
           <div><p className="text-[11px] text-slate-500">Invoices raised</p><p className="mt-0.5 text-base font-semibold tabular-nums">{data?.invoiceCount ?? 0}</p></div>
           <div><p className="text-[11px] text-slate-500">Average invoice</p><p className="mt-0.5 text-base font-semibold tabular-nums">{data?.invoiceCount ? formatPaise(data!.averageInvoiceValuePaise) : formatPaise(0)}</p></div>
           <div><p className="text-[11px] text-slate-500">Refunds processed</p><p className="mt-0.5 text-base font-semibold tabular-nums">{formatPaise(fin!.totalRefundsPaise)}</p></div>
-          <div><p className="text-[11px] text-slate-500">Profit margin</p><p className="mt-0.5 text-base font-semibold tabular-nums">{fin!.totalInvoicedPaise ? `${(fin!.netProfitPaise / fin!.totalInvoicedPaise * 100).toFixed(1)}%` : "â€”"}</p></div>
+          <div><p className="text-[11px] text-slate-500">Profit margin</p><p className="mt-0.5 text-base font-semibold tabular-nums">{fin!.totalInvoicedPaise ? `${(fin!.netProfitPaise / fin!.totalInvoicedPaise * 100).toFixed(1)}%` : "—"}</p></div>
         </div>}
       </>}
 
       {activeView === "overview" && fin && <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <div><h2 className="text-sm font-bold text-[#0B1F40]">Cash-based financial performance</h2><p className="mt-1 text-xs text-slate-500">Twelve consecutive calendar months through the current month Â· INR.</p></div>
+            <div><h2 className="text-sm font-bold text-[#0B1F40]">Cash-based financial performance</h2><p className="mt-1 text-xs text-slate-500">Twelve consecutive calendar months through the current month · INR.</p></div>
             <span className="text-xs text-slate-500">Rolling 12 months</span>
           </div>
           {groupedActivity.length === 0 ? <div className="grid min-h-64 place-items-center rounded-lg bg-slate-50 text-sm text-slate-500">Monthly cash activity is unavailable.</div> : <div className="overflow-x-auto"><svg role="img" aria-label="Twelve month cash revenue, paid costs and cash profit chart" viewBox={`0 0 ${Math.max(820, groupedActivity.length * 86 + 72)} 330`} className="h-[280px] w-full">
