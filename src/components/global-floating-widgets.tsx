@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, Check, Settings2, Shield, X } from "lucide-react";
-import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, getWhatsAppMessageForRoute } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, getWhatsAppMessageForRoute, isMobileUserAgent } from "@/lib/whatsapp";
 
 interface CookiePreferences {
   essential: boolean;
@@ -27,9 +27,32 @@ export function GlobalFloatingWidgets() {
   const [preferences, setPreferences] = useState<CookiePreferences>(DEFAULT_PREFERENCES);
 
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
 
-  // Context-specific WhatsApp redirection link for the active route
-  const whatsappUrl = buildWhatsAppUrl(getWhatsAppMessageForRoute(pathname), DEFAULT_WHATSAPP_NUMBER);
+  useEffect(() => {
+    setMounted(true);
+    if (isMobileUserAgent()) return;
+    const anchors = document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]');
+    anchors.forEach((anchor) => {
+      try {
+        const parsed = new URL(anchor.href);
+        const phone = parsed.pathname.replace(/\D/g, "");
+        const text = parsed.searchParams.get("text");
+        if (phone && text) {
+          anchor.href = `https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+        }
+      } catch {
+        // Leave malformed href untouched.
+      }
+    });
+  }, [pathname]);
+
+  // Context-specific WhatsApp redirection link for the active route (upgrades to web.whatsapp.com on desktop after mount)
+  const rawWhatsappUrl = buildWhatsAppUrl(
+    getWhatsAppMessageForRoute(pathname),
+    DEFAULT_WHATSAPP_NUMBER
+  );
+  const whatsappUrl = mounted ? rawWhatsappUrl : rawWhatsappUrl.replace(/^https:\/\/web\.whatsapp\.com\/send\?phone=(\d+)&/, "https://wa.me/$1?");
 
   // 1. Scroll listener for Back to Top (appear only after scrolling > 300px)
   useEffect(() => {

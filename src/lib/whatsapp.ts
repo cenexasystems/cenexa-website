@@ -13,18 +13,33 @@ export function sanitizeWhatsAppMessage(message: string): string {
   return message.replace(/\uFFFD/g, "").trim();
 }
 
-/** Builds a click-to-chat URL with exactly one UTF-8 encoding pass. */
+export function isMobileUserAgent(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+/**
+ * Builds a click-to-chat URL with exactly one UTF-8 encoding pass.
+ * Desktop browsers bypass wa.me / api.whatsapp.com because wa.me's server-side
+ * 302 redirect and api.whatsapp.com's SSR preview replace emojis with U+FFFD.
+ * Mobile browsers keep wa.me so OS App Links / Universal Links open WhatsApp directly.
+ */
 export function createWhatsAppUrl(phone: string, message: string): string | null {
   const recipient = normalizeWhatsAppNumber(phone);
   const cleaned = sanitizeWhatsAppMessage(message);
   if (!recipient || !cleaned) return null;
-  return `https://wa.me/${recipient}?text=${encodeURIComponent(cleaned)}`;
+  const encoded = encodeURIComponent(cleaned);
+  if (typeof window !== "undefined" && !isMobileUserAgent()) {
+    return `https://web.whatsapp.com/send?phone=${recipient}&text=${encoded}`;
+  }
+  return `https://wa.me/${recipient}?text=${encoded}`;
 }
 
 export function buildWhatsAppUrl(message: string, number = DEFAULT_WHATSAPP_NUMBER) {
   const cleaned = sanitizeWhatsAppMessage(message);
   return (
     createWhatsAppUrl(number, cleaned) ||
+    createWhatsAppUrl(DEFAULT_WHATSAPP_NUMBER, cleaned) ||
     `https://wa.me/${DEFAULT_WHATSAPP_NUMBER}?text=${encodeURIComponent(cleaned)}`
   );
 }
