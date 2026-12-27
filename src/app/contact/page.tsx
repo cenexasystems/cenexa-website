@@ -131,27 +131,6 @@ export default async function ContactPage() {
                   </div>
                 </div>
               </div>
-
-              {/* What happens next? Section */}
-              <div className="bg-blue-50/70 border border-blue-100/90 rounded-2xl p-5 sm:p-6 shadow-xs">
-                <h3 className="text-sm font-bold text-[#0B1F40] mb-3">
-                  What happens next?
-                </h3>
-                <ul className="space-y-2 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#124BFF] shrink-0" />
-                    <span>We understand your requirements.</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#124BFF] shrink-0" />
-                    <span>We discuss suitable solutions.</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#124BFF] shrink-0" />
-                    <span>We plan the next steps together.</span>
-                  </li>
-                </ul>
-              </div>
             </div>
 
             {/* Right Column: Consultation Form Card (~60%) */}

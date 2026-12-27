@@ -45,8 +45,8 @@ export const secondaryServiceVisuals = {
     alt: "Invoice, inventory, and payment status cards interface",
   },
   whatsappChatbot: {
-    src: "/images/hero/whatsapp-chatbot.webp",
-    alt: "WhatsApp chatbot conversation with enquiry confirmation and quick replies",
+    src: "/images/hero/whatsapp-customer-automation.webp",
+    alt: "3D WhatsApp customer automation illustration with chatbot, conversation bubbles, calendar scheduling, and team handoff",
   },
 } as const;
 
@@ -94,7 +94,14 @@ export const pageHeroVisuals = {
     height: 1086,
     variant: "legal-3d",
   },
-} satisfies Record<"industries" | "portfolio" | "about" | "careers" | "privacy" | "terms" | "cookies", ServiceHeroVisual>;
+  process: {
+    src: "/images/hero/process-hero.webp",
+    alt: "3D process illustration with conversation bubbles, project checklist, rocket launch, and growth chart",
+    width: 1448,
+    height: 1086,
+    variant: "service-3d",
+  },
+} satisfies Record<"industries" | "portfolio" | "about" | "careers" | "privacy" | "terms" | "cookies" | "process", ServiceHeroVisual>;
 
 export type SelectedWorkProject = {
   id: string;

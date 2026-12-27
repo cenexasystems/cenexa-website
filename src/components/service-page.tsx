@@ -83,7 +83,7 @@ const splitCapabilities: Partial<Record<ServiceSlug, Partial<Record<number, { ti
     1: { title: "Billing Software capabilities", featureIndexes: [1, 2, 5] },
   },
   "ai-automation-whatsapp-chatbots": {
-    1: { title: "WhatsApp Chatbot capabilities", featureIndexes: [1, 2, 3, 4] },
+    1: { title: "WhatsApp Chatbot capabilities", featureIndexes: [1, 2, 3, 4, 6, 7] },
   },
 };
 
@@ -141,9 +141,10 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
                 <Image
                   src={secondaryServiceVisuals.whatsappChatbot.src}
                   alt={secondaryServiceVisuals.whatsappChatbot.alt}
-                  width={900}
-                  height={620}
-                  className="w-full max-w-[480px] h-auto object-contain"
+                  width={1448}
+                  height={1086}
+                  sizes="(max-width: 767px) 92vw, (max-width: 1199px) 46vw, 480px"
+                  className="cx-secondary-illustration w-full max-w-[460px] h-auto object-contain"
                 />
               </div>
               <div>

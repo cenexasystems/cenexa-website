@@ -22,11 +22,11 @@ export function ScrollReveal() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      const legalIllustrations = gsap.utils.toArray<HTMLElement>(
-        ".cx-page-hero__art--legal-3d .cx-page-hero__illustration"
+      const heroIllustrations = gsap.utils.toArray<HTMLElement>(
+        ".cx-page-hero__art--legal-3d .cx-page-hero__illustration, .cx-page-hero__art--service-3d .cx-page-hero__illustration"
       );
-      if (legalIllustrations.length) {
-        gsap.from(legalIllustrations, {
+      if (heroIllustrations.length) {
+        gsap.from(heroIllustrations, {
           y: 16,
           scale: 0.97,
           duration: 0.6,
@@ -34,6 +34,23 @@ export function ScrollReveal() {
           clearProps: "transform",
         });
       }
+
+      const secondaryIllustrations = gsap.utils.toArray<HTMLElement>(".cx-secondary-illustration");
+      secondaryIllustrations.forEach((el) => {
+        gsap.from(el, {
+          autoAlpha: 0,
+          y: 18,
+          duration: 0.55,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 86%",
+            once: true,
+            invalidateOnRefresh: true,
+          },
+        });
+      });
 
       const groups = gsap.utils.toArray<HTMLElement>(REVEAL_GROUP_SELECTORS);
       groups.forEach((group) => {
