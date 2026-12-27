@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Film } from "lucide-react";
+import { ArrowUpRight, Instagram } from "lucide-react";
 import type { InstagramReelEntity, ReelPlacement } from "@/types/admin";
 
 export function InstagramReelsSection({ placement = "HOMEPAGE" }: { placement?: ReelPlacement }) {
@@ -9,6 +9,7 @@ export function InstagramReelsSection({ placement = "HOMEPAGE" }: { placement?: 
   const [reels, setReels] = useState<InstagramReelEntity[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [failedVideoIds, setFailedVideoIds] = useState<Record<string, boolean>>({});
+  const [failedEmbedIds, setFailedEmbedIds] = useState<Record<string, boolean>>({});
   const videoRefs = useRef(new Map<string, HTMLVideoElement>());
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function InstagramReelsSection({ placement = "HOMEPAGE" }: { placement?: 
     }, { threshold: 0.35 });
     videos.forEach((video) => observer.observe(video));
     return () => observer.disconnect();
-  }, [reels]);
+  }, [reels, failedVideoIds]);
 
   if (loaded && (!sectionVisible || reels.length === 0)) return null;
 
@@ -52,9 +53,15 @@ export function InstagramReelsSection({ placement = "HOMEPAGE" }: { placement?: 
           <h2 id="reels-heading" className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#0d2240] tracking-tight mt-3">Creativity in motion.</h2>
           <p className="text-slate-600 text-base md:text-lg mt-3 leading-relaxed">Explore our creative content, campaigns and digital storytelling.</p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        <div className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5 ${
+          reels.length >= 4
+            ? "md:mx-auto md:max-w-[584px] xl:mx-0 xl:max-w-none xl:grid-cols-4"
+            : "lg:mx-auto lg:max-w-[920px] lg:grid-cols-3"
+        }`}>
           {reels.map((reel, index) => {
             const label = reel.title || `Cenexa Systems Reel ${index + 1}`;
+            const shortcode = /^[A-Za-z0-9_-]+$/.test(reel.shortcode) ? reel.shortcode : "";
+            const embedUrl = shortcode ? `https://www.instagram.com/reel/${shortcode}/embed/` : null;
             return (
               <article key={reel.id} className="cx-reel-card flex min-w-0 flex-col">
                 <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-[#eaf2ff]">
@@ -68,22 +75,35 @@ export function InstagramReelsSection({ placement = "HOMEPAGE" }: { placement?: 
                       muted
                       playsInline
                       loop
-                      preload="none"
+                      preload="metadata"
                       aria-label={label}
                       className="absolute inset-0 h-full w-full bg-slate-950 object-cover"
                       onError={() => setFailedVideoIds((current) => ({ ...current, [reel.id]: true }))}
                     />
-                  ) : reel.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={reel.thumbnailUrl} alt={label} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : embedUrl && !failedEmbedIds[reel.id] ? (
+                    <iframe
+                      src={embedUrl}
+                      title={`${label} on Instagram`}
+                      loading="lazy"
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      onError={() => setFailedEmbedIds((current) => ({ ...current, [reel.id]: true }))}
+                      className="cx-reel-instagram-embed absolute inset-0 h-full w-full border-0 bg-white"
+                    />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#eaf2ff] to-[#dce9ff] p-4 text-center text-[#1743b7]">
-                      <Film size={28} aria-hidden="true" />
-                      <span className="text-xs font-semibold">Video file not configured for automatic playback</span>
-                      <a href={reel.reelUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-3 text-xs font-bold shadow-sm hover:bg-blue-50">
-                        Open on Instagram <ArrowUpRight size={13} />
-                      </a>
-                    </div>
+                    <a href={reel.reelUrl} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#eaf2ff] p-4 text-center text-[#1743b7]">
+                      {reel.thumbnailUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={reel.thumbnailUrl} alt={label} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                      ) : null}
+                      <span className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#175cff] shadow-sm">
+                        <Instagram size={22} aria-hidden="true" />
+                      </span>
+                      <span className="relative z-10 inline-flex min-h-9 items-center gap-1 rounded-lg bg-white px-3 text-xs font-bold shadow-sm hover:bg-blue-50">
+                        Watch on Instagram <ArrowUpRight size={13} />
+                      </span>
+                    </a>
                   )}
                 </div>
                 <div className="min-w-0 pt-2.5 px-0.5">

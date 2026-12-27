@@ -4427,3 +4427,28 @@
     font-size: 16px;
   }
 }
+
+/* Keep the mobile navbar shell inset from the viewport, including its menu. */
+@media (max-width: 767px) {
+  .corporate-page .corporate-header {
+    width: calc(100% - 24px);
+    margin-inline: auto;
+  }
+
+  .corporate-page .corporate-expanded-menu {
+    box-sizing: border-box;
+    width: min(360px, 100%);
+    max-width: 100%;
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .cx-reel-instagram-embed {
+    width: 208.3333%;
+    height: 208.3333%;
+    transform: scale(0.48);
+    transform-origin: top left;
+  }
+}
