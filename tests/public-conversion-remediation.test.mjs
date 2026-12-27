@@ -12,6 +12,10 @@ try {
   assert.equal(await page.getByRole('heading', { name: 'Build real projects. Grow your career.' }).count(), 1);
   assert.equal(await page.getByRole('heading', { name: 'Application details' }).count(), 1);
   assert.equal(await page.getByLabel('Preferred service domain').count(), 1);
+  const serviceDomains = await page.locator('select[name="roleApplied"] option').allTextContents();
+  for (const domain of ['Website Development', 'Custom & Billing Software', 'AI Automation', 'WhatsApp Chatbot', 'Digital Marketing', 'Other']) {
+    assert.ok(serviceDomains.includes(domain), `internship dropdown must include ${domain}`);
+  }
   assert.equal(await page.locator('#main-content').evaluate(element => element.scrollWidth <= element.clientWidth), true, 'mobile Careers page must not overflow');
   assert.equal(await page.getByText('cenexasystems@gmail.com').count() > 0, true);
   assert.equal(await page.getByRole('heading', { name: /Full-Time Positions/ }).count(), 0);
