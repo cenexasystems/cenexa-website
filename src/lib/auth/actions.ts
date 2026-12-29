@@ -96,7 +96,10 @@ export async function signInWithEmail(formData: FormData): Promise<AuthResult> {
     const { data: factors } = await supabase.auth.mfa.listFactors();
     const hasEnrolledMfa = factors?.totp?.some((f) => f.status === "verified");
 
-    if (hasEnrolledMfa || profile.mfa_enabled) {
+    // An authenticator actually enrolled in Supabase Auth is the source of
+    // truth. A stale profile flag must not strand the admin behind an OTP
+    // prompt when no verified factor exists.
+    if (hasEnrolledMfa) {
       return { success: true, requiresMfa: true };
     }
 

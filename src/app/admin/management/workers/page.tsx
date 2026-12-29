@@ -19,7 +19,6 @@ import {
 } from "@/lib/data/workers";
 import { reassignCustomerResponsibility, reassignAgreementOwner } from "@/lib/data/agreements";
 import { reassignProjectManager } from "@/lib/data/projects";
-import { WorkerAccountsPanel } from "@/components/admin/workers/worker-accounts-panel";
 import { saveCustomFieldValues } from "@/lib/data/custom-fields";
 import { DynamicCustomFields } from "@/components/admin/custom-fields/dynamic-custom-fields";
 import { NumericInput } from "@/components/ui/numeric-input";
@@ -759,7 +758,6 @@ export default function WorkersPage() {
         </div>
       )}
 
-      <WorkerAccountsPanel workers={workers} />
     </AdminModulePage>
   );
 }

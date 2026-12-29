@@ -120,7 +120,7 @@ export function AdminTopbar({ onOpenMobile, hideHeader = false }: TopbarProps) {
     admin: "Dashboard", customers: "Customers", projects: "Projects", services: "Services & Rates", leads: "Leads & CRM",
     calendar: "Calendar", inquiries: "Inquiries", finance: "Finance", invoices: "Billing & Invoices", payments: "Payments",
     advances: "Advances", "credit-emi": "EMI", refunds: "Refunds", expenses: "Expenses", payroll: "Payroll",
-    management: "Management", workers: "Workers & Payroll", ownership: "Ownership", referrals: "Referrals", internships: "Internships",
+    management: "Management", workers: "Workers & Payroll", referrals: "Referrals", internships: "Internships",
     system: "System", notifications: "Notifications", settings: "Settings", "audit-logs": "Audit Logs", security: "Security",
     reports: "Analytics & Reports",
   };

@@ -101,11 +101,12 @@ export async function isMfaStepUpActive(): Promise<boolean> {
 }
 
 /**
- * Server-side guard for confidential financial operations when MFA is enrolled.
+ * Server-side guard for confidential financial operations when TOTP is enrolled.
+ * Accounts without an authenticator continue to use the verified Cenexa admin
+ * session and are not forced into enrollment to access reports.
  */
 export async function requireMfaStepUpIfEnrolled(): Promise<{
   allowed: boolean;
-  requiresEnrollment?: boolean;
   reason?: string;
 }> {
   const session = await getAdminSession();
@@ -121,13 +122,7 @@ export async function requireMfaStepUpIfEnrolled(): Promise<{
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const hasVerifiedTotp = Boolean(factors?.totp?.some((f) => f.status === "verified"));
 
-  if (!hasVerifiedTotp && !session.profile.mfa_enabled) {
-    return {
-      allowed: false,
-      requiresEnrollment: true,
-      reason: "MFA_ENROLLMENT_REQUIRED: Enrol TOTP MFA at /admin/system/security before accessing confidential records.",
-    };
-  }
+  if (!hasVerifiedTotp) return { allowed: true };
 
   const active = await isMfaStepUpActive();
   if (!active) {

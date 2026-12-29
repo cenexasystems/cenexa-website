@@ -71,9 +71,6 @@ export function DynamicCustomFields({
       const json = (await res.json()) as { valueToken?: string; error?: string };
       if (!res.ok || !json.valueToken) {
         const errorCode = json.error || "";
-        if (errorCode === "MFA_ENROLLMENT_REQUIRED") {
-          throw new Error("Authenticator setup is required before attaching an identity document. Your worker form entries are preserved; open Security Settings, complete setup, then choose the file again.");
-        }
         if (errorCode === "MFA_STEP_UP_REQUIRED") {
           throw new Error("Verify your authenticator in Security Settings, then choose the file again. Your form entries are preserved.");
         }

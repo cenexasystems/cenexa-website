@@ -83,20 +83,20 @@ export default function SecurityPage() {
     }
   };
 
-  const mfaUnlocked = Boolean(status?.stepUpActive);
   const isEnrolled = Boolean(status?.enrolled);
+  const mfaUnlocked = status ? !isEnrolled || Boolean(status.stepUpActive) : false;
 
   return (
     <AdminModulePage
-      title="Admin security & TOTP access control"
-      description="Live Supabase Auth session verification, TOTP authenticator enrolment, and 15-minute step-up verification for confidential finance screens."
+      title="Admin security & authentication"
+      description="Verified Cenexa administrator sign-in with optional TOTP step-up for an enrolled authenticator."
       badge="SYSTEM / SECURITY"
       primaryActionLabel={isEnrolled ? "Verify Step-Up OTP" : "Enroll Authenticator App"}
       onPrimaryAction={() => (isEnrolled ? setShowMfaModal(true) : handleStartEnroll())}
       stats={[
         { label: "TOTP Enrolment", value: loading ? "..." : isEnrolled ? "ENROLLED" : "NOT ENROLLED" },
-        { label: "Step-Up Window", value: loading ? "..." : mfaUnlocked ? "UNLOCKED" : "LOCKED" },
-        { label: "Unlock Duration", value: "15 Minutes" },
+        { label: "Step-Up Window", value: loading ? "..." : !isEnrolled ? "NOT REQUIRED" : mfaUnlocked ? "UNLOCKED" : "LOCKED" },
+        { label: "Unlock Duration", value: isEnrolled ? "15 Minutes" : "Not required" },
         { label: "Authorized Role", value: status?.role || "SUPER_ADMIN" },
       ]}
     >
@@ -125,15 +125,17 @@ export default function SecurityPage() {
             <div>
               <p className="font-bold text-xs">
                 {mfaUnlocked
-                  ? "Confidential Financial Access: UNLOCKED"
+                  ? isEnrolled ? "Confidential Financial Access: UNLOCKED" : "Confidential Financial Access: ACTIVE"
                   : "Confidential Financial Access: LOCKED"}
               </p>
               <p className="text-[11px] opacity-80">
                 {mfaUnlocked
-                  ? "Active 15-minute step-up window bound to your authenticated user ID."
+                  ? isEnrolled
+                    ? "Active 15-minute step-up window bound to your authenticated user ID."
+                    : "The verified Cenexa administrator session is sufficient. TOTP enrollment is optional."
                   : isEnrolled
                   ? "Enter a 6-digit TOTP code from your authenticator app to unlock confidential ledgers."
-                  : "Enroll a TOTP authenticator app below to enable 2-factor step-up protection."}
+                  : "Optional. Enroll a TOTP authenticator app to add a 15-minute step-up check."}
               </p>
             </div>
           </div>
@@ -152,7 +154,7 @@ export default function SecurityPage() {
               onClick={handleStartEnroll}
               className="px-3 py-1.5 rounded-lg bg-[#124BFF] text-white font-bold hover:bg-blue-700 transition-colors flex-shrink-0 disabled:opacity-50"
             >
-              {enrolling ? "Starting..." : "Enroll TOTP"}
+              {enrolling ? "Starting..." : "Optional TOTP Setup"}
             </button>
           )}
         </div>
@@ -214,15 +216,15 @@ export default function SecurityPage() {
           <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
             <div className="flex items-center gap-2">
               <Key size={16} className="text-[#124BFF]" />
-              <h4 className="font-bold text-[#0B1F40]">Step-up Financial TOTP</h4>
+              <h4 className="font-bold text-[#0B1F40]">Optional TOTP step-up</h4>
             </div>
             <p className="text-slate-500 leading-relaxed">
-              Viewing raw P&amp;L reports, altering GST settings, or approving refunds uses server-side TOTP verification bound to your Supabase Auth user ID.
+              TOTP enrollment is optional. When an authenticator is enrolled, confidential finance actions use server-side verification bound to your Supabase Auth user ID.
             </p>
             <div className="pt-2 flex items-center justify-between">
               <span className="text-slate-400">Factor Status:</span>
               <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                {isEnrolled ? "Verified TOTP Active" : "Pending Enrolment"}
+                {isEnrolled ? "Verified TOTP Active" : "Not enrolled · not required"}
               </span>
             </div>
           </div>

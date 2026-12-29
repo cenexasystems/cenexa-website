@@ -127,8 +127,7 @@ assert.doesNotMatch(advancePage, /Create First Advance Order/);
 assert.match(advancePage, /Across all matching records/);
 assert.match(fs.readFileSync(path.resolve('src/components/admin/admin-topbar.tsx'), 'utf8'), /"credit-emi": "EMI"/);
 const ownershipPage = fs.readFileSync(path.resolve('src/app/admin/management/ownership/page.tsx'), 'utf8');
-assert.match(ownershipPage, /AdminFilterToolbar/);
-assert.match(ownershipPage, /getCustomersForExport/);
+assert.match(ownershipPage, /redirect\("\/admin"\)/);
 const referralsData = fs.readFileSync(path.resolve('src/lib/data/referrals.ts'), 'utf8');
 assert.doesNotMatch(referralsData, /^export\s+type\s+\{\s*ReferralMonthlySummary\s*\}/m,
   'use server modules must not re-export non-async values');

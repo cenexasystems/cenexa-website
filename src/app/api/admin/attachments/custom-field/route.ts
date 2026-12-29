@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       const mfa = await requireMfaStepUpIfEnrolled();
       if (!mfa.allowed) {
         return NextResponse.json(
-          { error: mfa.requiresEnrollment ? "MFA_ENROLLMENT_REQUIRED" : "MFA_STEP_UP_REQUIRED" },
+          { error: "MFA_STEP_UP_REQUIRED" },
           { status: 403 }
         );
       }
@@ -181,7 +181,7 @@ export async function GET(request: NextRequest) {
     const mfa = await requireMfaStepUpIfEnrolled();
     if (!mfa.allowed) {
       return NextResponse.json(
-        { error: mfa.requiresEnrollment ? "MFA_ENROLLMENT_REQUIRED" : "MFA_STEP_UP_REQUIRED" },
+        { error: "MFA_STEP_UP_REQUIRED" },
         { status: 403 }
       );
     }

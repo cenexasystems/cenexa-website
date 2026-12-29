@@ -106,9 +106,7 @@ export function Section83ReportExplorer({
           onMfaRequired(res);
         } else {
           setDataset(null);
-          setErr(res.code === "MFA_ENROLLMENT_REQUIRED"
-            ? "Set up authenticator verification in Security & MFA to access this report."
-            : "Verify your authenticator to access this report.");
+          setErr("Verify your enrolled authenticator to access this report.");
         }
         return;
       }

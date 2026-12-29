@@ -71,7 +71,6 @@ const NAV_SECTIONS: NavSection[] = [
     title: "MANAGEMENT",
     items: [
       { label: "Workers & Payroll", href: "/admin/management/workers", icon: UserCheck },
-      { label: "Ownership", href: "/admin/management/ownership", icon: UserCheck },
       { label: "Legacy Referral Liabilities", href: "/admin/management/referrals", icon: Share2 },
       { label: "Internships", href: "/admin/management/internships", icon: GraduationCap },
     ],

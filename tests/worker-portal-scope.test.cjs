@@ -4,27 +4,24 @@ const fs = require("node:fs");
 
 const read = (path) => fs.readFileSync(path, "utf8");
 
-test("active worker portal excludes deprecated Leads and Meetings permissions", () => {
-  const auth = read("src/lib/auth/worker-auth.ts");
+test("worker login and worker portal routes are retired", () => {
   const portal = read("src/app/worker/page.tsx");
-  const accounts = read("src/components/admin/workers/worker-accounts-panel.tsx");
-  assert.match(auth, /canViewLeads:\s*false/);
-  assert.match(auth, /canViewMeetings:\s*false/);
-  assert.doesNotMatch(auth, /\.from\("leads"\)/);
-  assert.doesNotMatch(auth, /\.from\("calendar_events"\)/);
-  assert.doesNotMatch(portal, /Assigned Leads|Meetings &amp; Shoots/);
-  assert.match(accounts, /\["canViewProjects", "canViewOwnCompensation"\] as const/);
-  assert.doesNotMatch(accounts, /k\.replace\("canView"/);
-  assert.match(accounts, /href="\/worker"[^>]*>[\s\S]*?Open Worker Portal/);
+  const login = read("src/app/worker/login/page.tsx");
+  const workers = read("src/app/admin/management/workers/page.tsx");
+  assert.match(portal, /redirect\("\/"\)/);
+  assert.match(login, /redirect\("\/"\)/);
+  assert.doesNotMatch(workers, /WorkerAccountsPanel|Create Worker Login|Open Worker Portal/);
+  assert.throws(() => read("src/components/admin/workers/worker-accounts-panel.tsx"));
 });
 
-test("public hamburger exposes the existing worker login route", () => {
+test("public navigation does not expose a worker login route", () => {
   const header = read("src/components/cenexa-header.tsx");
-  assert.match(header, /label:\s*"Worker Login",\s*href:\s*"\/worker\/login"/);
+  assert.doesNotMatch(header, /Worker Login|\/worker\/login/);
 });
 
-test("Customer Ownership links to the existing customer-specific financial workspace", () => {
+test("Ownership module is removed from navigation and redirects old links", () => {
+  const sidebar = read("src/components/admin/admin-sidebar.tsx");
   const ownership = read("src/app/admin/management/ownership/page.tsx");
-  assert.match(ownership, /href=\{`\/admin\/customers\/\$\{selected\.id\}`\}/);
-  assert.match(ownership, /View customer financials/);
+  assert.doesNotMatch(sidebar, /href: "\/admin\/management\/ownership"/);
+  assert.match(ownership, /redirect\("\/admin"\)/);
 });

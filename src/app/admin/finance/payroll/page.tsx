@@ -142,10 +142,7 @@ export default function PayrollPage() {
   useAdminRefresh(loadData);
 
   const handleMfaFailure = (failure: MfaGuardFailure) => {
-    if (failure.code === "MFA_ENROLLMENT_REQUIRED") {
-      setError("TOTP MFA enrolment is required before viewing or editing confidential compensation records. Please enrol at Security & MFA (/admin/system/security).");
-      return;
-    }
+    void failure;
     setMfaRequired(true);
     setShowMfaDialog(true);
   };

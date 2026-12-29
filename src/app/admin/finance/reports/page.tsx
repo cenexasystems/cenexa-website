@@ -30,10 +30,7 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(false);
   const [activeView, setActiveView] = useState<"overview" | "cash" | "ageing" | "profitability" | "customers" | "reports">("overview");
   const handleMfaRequired = useCallback((failure: MfaGuardFailure) => {
-    if (failure.code === "MFA_ENROLLMENT_REQUIRED") {
-      setError("TOTP MFA enrollment is required for confidential finance reports. Set it up in Security & MFA, then return here.");
-      return;
-    }
+    void failure;
     setError(null);
     setMfaRequired(true);
     setShowMfaDialog(true);

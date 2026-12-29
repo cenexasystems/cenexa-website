@@ -37,10 +37,13 @@ assert.ok(detailedReportsSrc.includes("getWorkerPayrollLedger({\n      division:
 assert.ok(detailedReportsSrc.includes("getReferralCommissionEvents({ dateFrom: from, dateTo: to })"), "REFERRALS must filter by period");
 assert.ok(detailedReportsSrc.includes("Not configured"), "EXPENSES_BUDGET must show Not configured when no persisted budget exists");
 
-// 4. Verify MFA protection on workspaces and detailed reports
+// 4. Verify the optional TOTP step-up gate on workspaces and detailed reports
 const workspacesSrc = fs.readFileSync(path.join(root, "src/lib/data/analytics-workspaces.ts"), "utf8");
-assert.ok(workspacesSrc.includes("requireMfaStepUpIfEnrolled"), "Workspaces must enforce MFA step-up");
-assert.ok(detailedReportsSrc.includes("requireMfaStepUpIfEnrolled"), "Detailed reports must enforce MFA step-up");
+const mfaSrc = fs.readFileSync(path.join(root, "src/lib/auth/mfa.ts"), "utf8");
+assert.ok(workspacesSrc.includes("requireMfaStepUpIfEnrolled"), "Workspaces must respect an enrolled TOTP step-up");
+assert.ok(detailedReportsSrc.includes("requireMfaStepUpIfEnrolled"), "Detailed reports must respect an enrolled TOTP step-up");
+assert.match(mfaSrc, /if \(!hasVerifiedTotp\) return \{ allowed: true \}/, "An account without verified TOTP must not be forced to enroll");
+assert.doesNotMatch(mfaSrc, /MFA_ENROLLMENT_REQUIRED|requiresEnrollment/, "No-enrollment accounts must not receive an enrollment lockout");
 
 // 5. Verify due-date ageing boundary arithmetic (UTC midnight on YYYY-MM-DD)
 const today = "2026-12-16";
@@ -68,4 +71,4 @@ assert.equal(classify(""), "MISSING");
 const cbUi = fs.readFileSync(path.join(root, "src/components/admin/reports/cash-bank-workspace.tsx"), "utf8");
 assert.ok(cbUi.includes("not a verified bank account balance"), "Cash & Bank must disclaim recorded movement vs verified balance");
 
-console.log("PASS analytics-workspaces-contracts (12 reports, P&L/payroll/referral/client-spend contracts, MFA, ageing boundaries, disclaimer)");
+console.log("PASS analytics-workspaces-contracts (12 reports, P&L/payroll/referral/client-spend contracts, optional TOTP, ageing boundaries, disclaimer)");
