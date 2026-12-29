@@ -4,11 +4,13 @@ import { ArrowRight, Handshake, Lightbulb, ShieldCheck, Sparkles, MapPin, Buildi
 import { CorporatePage } from "@/components/corporate-page";
 import { ConsultationCta, PageHero } from "@/components/site-primitives";
 import { pageHeroVisuals } from "@/data/visual-assets";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About Cenexa Systems — Est. 2019",
-  description: "Technology and marketing, under one roof. Established in 2019 in Chennai, serving growing businesses worldwide.",
-};
+  description: "Technology and marketing under one roof. Established in 2019 in Chennai, Cenexa Systems builds websites, custom software, AI automation, and digital marketing worldwide.",
+  path: "/about",
+});
 
 const values = [
   [ShieldCheck, "Honesty", "Clear scopes, direct communication and no inflated claims."],

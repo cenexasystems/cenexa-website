@@ -5,14 +5,15 @@ import { ConsultationForm } from "@/components/consultation-form";
 import { getWebsitePublicSettings } from "@/lib/data/website-content";
 import { buildWhatsAppUrl, CONSULTATION_WHATSAPP_MESSAGE, DEFAULT_WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Contact Cenexa Systems — Request a Free Consultation",
-  description:
-    "Let us build something great together. Tell us about your business, software or marketing needs to request a free consultation.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact & Free Consultation",
+  description: "Request a free consultation with Cenexa Systems for website development, custom & billing software, AI automation, WhatsApp chatbots, or Meta advertising.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const settings = await getWebsitePublicSettings();

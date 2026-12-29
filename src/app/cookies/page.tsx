@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { CorporatePage } from "@/components/corporate-page";
 import { PageHero } from "@/components/site-primitives";
 import { pageHeroVisuals } from "@/data/visual-assets";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cookies & Tracking Policy | Cenexa Systems",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Cookies & Tracking Policy",
   description: "Learn how Cenexa Systems uses cookies and tracking technologies to ensure functionality and improve experience.",
-};
+  path: "/cookies",
+});
 
 export default function CookiesPage() {
   return (

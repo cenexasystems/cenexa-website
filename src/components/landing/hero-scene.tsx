@@ -345,6 +345,8 @@ export function HeroCharacterScene() {
             width={813}
             height={900}
             priority
+            fetchPriority="high"
+            unoptimized
             sizes="(max-width: 767px) 220px, (max-width: 1023px) 260px, 280px"
           />
         </div>

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { CorporatePage } from "@/components/corporate-page";
 import { PageHero } from "@/components/site-primitives";
 import { pageHeroVisuals } from "@/data/visual-assets";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use | Cenexa Systems",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Use",
   description: "Official Terms of Use governing service delivery, intellectual property, and agreements with Cenexa Systems.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

@@ -8,13 +8,15 @@ import { CareerApplicationExperience } from "@/components/public/career-applicat
 import { getWebsitePublicSettings } from "@/lib/data/website-content";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, INTERNSHIP_ENQUIRY_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Careers & Internships | Cenexa Systems",
-  description: "Explore internship domains and apply to Cenexa Systems.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Careers & Internships",
+  description: "Explore full-time opportunities and hands-on technical internship tracks at Cenexa Systems across web development, software, AI automation, and digital marketing.",
+  path: "/careers",
+});
 
 export default async function CareersPage() {
   const settings = await getWebsitePublicSettings();

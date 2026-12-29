@@ -1,2 +1,19 @@
 import type { MetadataRoute } from "next";
-export default function robots(): MetadataRoute.Robots { return { rules: { userAgent: "*", allow: "/" }, sitemap: "http://localhost:3000/sitemap.xml" }; }
+import { IS_PREVIEW_DEPLOYMENT, SITE_URL } from "@/lib/seo";
+
+export default function robots(): MetadataRoute.Robots {
+  if (IS_PREVIEW_DEPLOYMENT) {
+    return {
+      rules: { userAgent: "*", disallow: "/" },
+    };
+  }
+
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/admin", "/api", "/auth", "/invoice", "/worker"],
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+  };
+}

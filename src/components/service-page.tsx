@@ -18,6 +18,7 @@ import { InstagramReelsSection } from "./landing/instagram-reels";
 import { ConsultationCta, PageHero, SectionHeading, ServiceFeatureGrid, TrustNote } from "./site-primitives";
 import { CorporatePage } from "./corporate-page";
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER, SERVICE_WHATSAPP_MESSAGES } from "@/lib/whatsapp";
+import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/seo";
 
 type ShowcaseGroup = {
   eyebrow: string;
@@ -99,8 +100,21 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
   const showcaseGroups = serviceShowcases[slug] ?? [];
   const relatedServices = services.filter((item) => item.slug !== slug);
   const whatsappUrl = buildWhatsAppUrl(SERVICE_WHATSAPP_MESSAGES[slug], DEFAULT_WHATSAPP_NUMBER);
+  const serviceSchema = serviceJsonLd({
+    name: serviceMeta?.title ?? service.title,
+    description: service.description,
+    path: `/services/${slug}`,
+    serviceType: serviceMeta?.title ?? service.title,
+  });
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: "Home", href: "/" },
+    { name: "Services", href: "/services" },
+    { name: serviceMeta?.title ?? service.title, href: `/services/${slug}` },
+  ]);
   return (
     <CorporatePage>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <PageHero
         eyebrow={service.eyebrow}
         title={service.title}

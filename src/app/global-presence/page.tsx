@@ -5,11 +5,13 @@ import { ArrowRight, Globe2 } from "lucide-react";
 import { internationalMarkets } from "@/data/site";
 import { CorporatePage } from "@/components/corporate-page";
 import { ConsultationCta, PageHero, SectionHeading } from "@/components/site-primitives";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Global Presence | Cenexa Systems",
-  description: "Global reach. Local understanding. Explore the markets Cenexa can support.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Global Presence",
+  description: "Explore the 11 international markets Cenexa Systems supports across Asia, the Middle East, North America, Africa, and Australia.",
+  path: "/global-presence",
+});
 
 export default function GlobalPresencePage() {
   return (

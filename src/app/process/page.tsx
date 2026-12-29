@@ -5,11 +5,13 @@ import { processSteps } from "@/data/site";
 import { pageHeroVisuals } from "@/data/visual-assets";
 import { CorporatePage } from "@/components/corporate-page";
 import { ConsultationCta, PageHero } from "@/components/site-primitives";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "How We Work | Cenexa Systems",
-  description: "A five-step process from discovery to long-term growth and support.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "How We Work",
+  description: "Cenexa Systems' transparent five-step delivery process from discovery and scoping to design, launch, and long-term growth support.",
+  path: "/process",
+});
 
 export default function ProcessPage() {
   return (

@@ -3,11 +3,13 @@ import { CorporatePage } from "@/components/corporate-page";
 import { PageHero } from "@/components/site-primitives";
 import { pageHeroVisuals } from "@/data/visual-assets";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Cenexa Systems",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy",
   description: "Official Privacy Policy of Cenexa Systems regarding customer data protection, confidentiality, and digital privacy.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
