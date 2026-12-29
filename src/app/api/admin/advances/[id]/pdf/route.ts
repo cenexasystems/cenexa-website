@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { verifyAdminApiRequest } from "@/lib/auth/verify-admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdvanceOrderById } from "@/lib/data/advances";
 import { getProjectById } from "@/lib/data/projects";
 import { generateInvoicePdf } from "@/lib/pdf/invoice-pdf";
+import { getCenexaInvoiceLogoBytes } from "@/lib/pdf/cenexa-invoice-logo";
 import type { InvoiceEntity } from "@/types/admin";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +53,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     createdAt: advance.createdAt, updatedAt: advance.updatedAt,
   };
   try {
-    const logo = new Uint8Array(await readFile(path.join(process.cwd(), "public", "images", "cenexa-symbol.png")));
+    const logo = await getCenexaInvoiceLogoBytes();
     const bytes = await generateInvoicePdf(document, logo);
     return new NextResponse(Buffer.from(bytes), { status: 200, headers: {
       "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${advance.advanceNumber}.pdf"`, "Cache-Control": "no-store",

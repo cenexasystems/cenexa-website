@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const snapshot = invoice.companySnapshot as Record<string, unknown> | undefined;
     const isCurrentFormat = String(snapshot?.documentFormatVersion || "") === "CENEXA_A4_RECTANGULAR_V1";
     let logoBytes: Uint8Array;
-    if (isCurrentFormat) {
+    if (isCurrentFormat || invoice.invoiceType === "ADVANCE_INVOICE") {
       try { logoBytes = await getCenexaInvoiceLogoBytes(); }
       catch { return NextResponse.json({ error: "The Cenexa symbol is temporarily unavailable." }, { status: 503 }); }
     } else {

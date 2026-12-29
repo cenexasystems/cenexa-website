@@ -51,7 +51,7 @@ export async function GET(
     // Existing issued documents retain their historic rendering. The new format is opt-in through the
     // immutable snapshot written at issue time, not a date heuristic that can rewrite old records.
     let logoBytes: Uint8Array;
-    if (formatVersion === "CENEXA_A4_RECTANGULAR_V1") {
+    if (formatVersion === "CENEXA_A4_RECTANGULAR_V1" || invoice.invoiceType === "ADVANCE_INVOICE") {
       logoBytes = await getCenexaInvoiceLogoBytes();
     } else {
       const compSnap = (invoice as unknown as { companySnapshot?: { logoPath?: string } }).companySnapshot;
