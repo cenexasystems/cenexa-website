@@ -185,7 +185,7 @@ export default function InvoicesPage() {
           <p className="text-xs text-slate-500 mt-1">Manage invoices, collections and outstanding payments.</p>
         </div>
 
-        <Link
+        <Link prefetch={false}
           href="/admin/finance/invoices/new"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#124BFF] hover:bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-500/10 transition-all hover:scale-[1.02]"
         >
@@ -250,7 +250,7 @@ export default function InvoicesPage() {
                   <td colSpan={7} className="py-10 text-center space-y-3">
                     <p className="text-slate-500">{loading ? "Loading invoices…" : loadError ? "Invoices could not be loaded." : "No invoices match the current filters."}</p>
                     <div>
-                      <Link
+                      <Link prefetch={false}
                         href="/admin/finance/invoices/new"
                         className="inline-block px-4 py-2 rounded-xl bg-[#124BFF] hover:bg-blue-600 text-white font-bold text-xs shadow-sm"
                       >
@@ -269,7 +269,7 @@ export default function InvoicesPage() {
                           <FileText size={13} /> {inv.invoiceNumber}
                         </td>
                         <td className="py-3 px-3">
-                          <Link href={`/admin/customers/${encodeURIComponent(inv.customerId)}`} className="font-semibold text-slate-900 hover:text-[#155dfc] hover:underline">{inv.customerName}</Link>
+                          <Link prefetch={false} href={`/admin/customers/${encodeURIComponent(inv.customerId)}`} className="font-semibold text-slate-900 hover:text-[#155dfc] hover:underline">{inv.customerName}</Link>
                           <div className="text-[10px] text-slate-400 font-mono">
                             {inv.customerGstin || "Non-GST"}
                           </div>
@@ -305,7 +305,7 @@ export default function InvoicesPage() {
                               <Eye size={14} />
                             </button>
                             {inv.status !== "DRAFT" && inv.status !== "CANCELLED" && (() => { const customer = customerById.get(inv.customerId); return <InvoiceShareButton compact invoiceId={inv.id} customerName={inv.customerName || customer?.companyName || "Customer"} customerPhone={customer?.phone} invoiceNumber={inv.invoiceNumber} amountPaise={inv.totalPaise} subtotalPaise={inv.subtotalPaise} taxPaise={inv.totalTaxPaise} amountReceivedPaise={inv.paidPaise} paymentMethod={inv.paymentMode ? paymentMethodLabel(inv.paymentMode) : undefined} balancePaise={inv.balancePaise} status={inv.status} description={inv.items[0]?.description} issueDate={inv.issueDate} />; })()}
-                            {inv.status !== "DRAFT" && <Link href={`/admin/finance/payments?invoiceId=${encodeURIComponent(inv.id)}`} className="rounded-lg px-1.5 py-1 text-[10px] font-bold text-[#155dfc] hover:bg-blue-50">Payments</Link>}
+                            {inv.status !== "DRAFT" && <Link prefetch={false} href={`/admin/finance/payments?invoiceId=${encodeURIComponent(inv.id)}`} className="rounded-lg px-1.5 py-1 text-[10px] font-bold text-[#155dfc] hover:bg-blue-50">Payments</Link>}
                             {inv.status === "DRAFT" && (
                               <button
                                 type="button"

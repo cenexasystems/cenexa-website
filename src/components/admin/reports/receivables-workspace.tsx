@@ -335,13 +335,13 @@ export function ReceivablesWorkspace({
                       <td className="py-2 text-right font-semibold tabular-nums">{formatPaise(inv.balancePaise)}</td>
                       <td className="py-2 text-right">
                         <div className="inline-flex items-center gap-2">
-                          <Link
+                          <Link prefetch={false}
                             href={`/admin/finance/payments?customerId=${inv.customerId}&invoiceId=${inv.invoiceId}`}
                             className="inline-flex items-center gap-1 font-semibold text-[#155dfc] hover:underline"
                           >
                             <CreditCard size={11} /> Collect
                           </Link>
-                          <Link
+                          <Link prefetch={false}
                             href="/admin/system/notifications"
                             className="inline-flex items-center gap-1 font-semibold text-amber-700 hover:underline"
                           >
@@ -377,7 +377,7 @@ export function ReceivablesWorkspace({
                   {data.customerPriorities.slice(0, 10).map((c) => (
                     <tr key={c.customerId} className="border-t border-slate-100">
                       <td className="py-2 font-semibold">
-                        <Link href={`/admin/customers/${c.customerId}`} className="text-[#155dfc] hover:underline">
+                        <Link prefetch={false} href={`/admin/customers/${c.customerId}`} className="text-[#155dfc] hover:underline">
                           {c.customerName}
                         </Link>
                       </td>
@@ -442,7 +442,7 @@ export function ReceivablesWorkspace({
                   <tr key={inv.invoiceId} className="border-t border-slate-100">
                     <td className="py-2 font-mono font-semibold text-slate-800">{inv.invoiceNumber}</td>
                     <td className="py-2">
-                      <Link href={`/admin/customers/${inv.customerId}`} className="text-[#155dfc] hover:underline">
+                      <Link prefetch={false} href={`/admin/customers/${inv.customerId}`} className="text-[#155dfc] hover:underline">
                         {inv.customerName}
                       </Link>
                     </td>
@@ -452,7 +452,7 @@ export function ReceivablesWorkspace({
                     <td className="py-2 text-right tabular-nums">{formatPaise(inv.totalPaise)}</td>
                     <td className="py-2 text-right font-semibold tabular-nums text-[#0B1F40]">{formatPaise(inv.balancePaise)}</td>
                     <td className="py-2 text-right">
-                      <Link href={`/admin/finance/payments?customerId=${inv.customerId}&invoiceId=${inv.invoiceId}`} className="font-semibold text-[#155dfc] hover:underline">
+                      <Link prefetch={false} href={`/admin/finance/payments?customerId=${inv.customerId}&invoiceId=${inv.invoiceId}`} className="font-semibold text-[#155dfc] hover:underline">
                         Record payment
                       </Link>
                     </td>

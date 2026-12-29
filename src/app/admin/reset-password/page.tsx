@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
                 link from the administrator login page.
               </span>
             </div>
-            <Link
+            <Link prefetch={false}
               href="/admin/login"
               className="w-full h-10 rounded-xl bg-[#124BFF] hover:bg-[#073fd4] text-white text-xs font-bold flex items-center justify-center transition-colors"
             >

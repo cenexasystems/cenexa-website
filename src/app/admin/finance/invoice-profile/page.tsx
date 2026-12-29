@@ -10,7 +10,7 @@ export default async function InvoiceCompanyProfilePage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-5 pb-10">
-      <Link href="/admin/finance/invoices/new" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900">
+      <Link prefetch={false} href="/admin/finance/invoices/new" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900">
         <ArrowLeft size={16} /> Back to invoice creation
       </Link>
       <header>

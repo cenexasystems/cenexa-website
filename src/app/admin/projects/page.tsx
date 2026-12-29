@@ -331,7 +331,7 @@ export default function ProjectsPage() {
                         </select>
                       </td>
                       <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                        <Link href={`/admin/projects/${p.id}`} className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#dbe2f0] text-[#526182] transition hover:border-[#155dfc] hover:text-[#155dfc]" aria-label={`View ${p.name}`}><MoreHorizontal size={18} /></Link>
+                        <Link prefetch={false} href={`/admin/projects/${p.id}`} className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#dbe2f0] text-[#526182] transition hover:border-[#155dfc] hover:text-[#155dfc]" aria-label={`View ${p.name}`}><MoreHorizontal size={18} /></Link>
                       </td>
                     </tr>
                   ))

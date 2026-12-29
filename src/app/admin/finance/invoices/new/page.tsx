@@ -342,7 +342,7 @@ export default function NewInvoiceWorkspacePage() {
       {/* Top Header & Breadcrumb Bar matching Reference Wireframe */}
       <div className="flex flex-col gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <Link
+          <Link prefetch={false}
             href={returnTo === "credit-emi" ? "/admin/finance/credit-emi" : "/admin/finance/invoices"}
             className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#124BFF]"
             title={returnTo === "credit-emi" ? "Back to EMI" : "Back to invoices"}
@@ -359,7 +359,7 @@ export default function NewInvoiceWorkspacePage() {
               <button type="button" disabled={previewing || isSubmitting} onClick={handlePreviewInvoice} className="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-all cursor-pointer disabled:opacity-60">
                 {previewing ? "Preparing preview..." : "Preview invoice"}
               </button>
-              <Link href="/admin/finance/invoice-profile" className="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors">
+              <Link prefetch={false} href="/admin/finance/invoice-profile" className="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors">
                 Company payment details
               </Link>
             </div>

@@ -142,7 +142,7 @@ export default function CustomerDetailPage() {
         <p className="text-xs text-slate-500">
           The requested customer record does not exist or has been removed.
         </p>
-        <Link
+        <Link prefetch={false}
           href="/admin/customers"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#124BFF] text-white text-xs font-bold"
         >
@@ -179,7 +179,7 @@ export default function CustomerDetailPage() {
       <div className="min-w-0 space-y-4 bg-[#f7f8fc] px-3 py-4 text-[#101b3d] sm:px-5 sm:py-5 lg:px-6">
       {/* Back button & Breadcrumb */}
       <div className="flex items-center justify-between">
-        <Link
+        <Link prefetch={false}
           href="/admin/customers"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#124BFF] transition-colors"
         >

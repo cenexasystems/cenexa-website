@@ -326,7 +326,7 @@ export default function CustomersPage() {
                     <td className="px-3 py-3"><AdminStatusBadge status={c.status}>{c.status === "ACTIVE" ? "Active" : c.status === "ARCHIVED" ? "Archived" : "Inactive"}</AdminStatusBadge></td>
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex items-center gap-1">
-                        <Link
+                        <Link prefetch={false}
                           href={`/admin/customers/${c.id}`}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#dbe2f0] text-slate-500 transition hover:border-[#155dfc] hover:text-[#155dfc]"
                           title="View Customer Profile"

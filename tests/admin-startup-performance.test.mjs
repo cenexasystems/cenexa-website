@@ -25,6 +25,22 @@ test("dashboard startup uses one batched action and a light referral total", () 
   assert.match(overview, /financialMetrics: financialSummary/);
 });
 
+test("dashboard renders core records before loading the rolling cash chart", () => {
+  const page = read("src/app/admin/page.tsx");
+  const bootstrap = read("src/lib/data/dashboard-bootstrap.ts");
+
+  assert.match(bootstrap, /export async function getDashboardSecondaryData/);
+  assert.match(page, /setLoading\(false\);\s+try\s*\{\s*const secondary = await getDashboardSecondaryData/);
+  assert.match(page, /setCashAnalytics\(secondary\.cashAnalytics\)/);
+});
+
+test("dashboard page links do not start speculative protected page requests", () => {
+  const page = read("src/app/admin/page.tsx");
+  const linkOpenings = [...page.matchAll(/<Link\b[^>]*>/g)].map(([opening]) => opening);
+  assert.ok(linkOpenings.length > 0);
+  assert.ok(linkOpenings.every((opening) => /prefetch=\{false\}/.test(opening)));
+});
+
 test("invoice reference lookups are batched and related row reads run concurrently", () => {
   const page = read("src/app/admin/finance/invoices/page.tsx");
   const workspace = read("src/lib/data/invoice-workspace.ts");

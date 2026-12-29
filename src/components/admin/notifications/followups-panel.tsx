@@ -247,7 +247,7 @@ export function PaymentFollowupsPanel({
             >
               <Clock size={12} /> Snooze 24h
             </button>
-            <Link
+            <Link prefetch={false}
               href={
                 selectedAlert.customerId
                   ? `/admin/finance/payments?customerId=${encodeURIComponent(selectedAlert.customerId)}&invoiceId=${encodeURIComponent(selectedAlert.entityId)}`

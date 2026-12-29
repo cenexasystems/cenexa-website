@@ -528,7 +528,7 @@ export function CashBankWorkspace({
                 {data.customerRankings.map((c) => (
                   <tr key={c.customerId} className="border-t border-slate-100">
                     <td className="py-2 font-semibold">
-                      <Link href={`/admin/customers/${c.customerId}`} className="text-[#155dfc] hover:underline">
+                      <Link prefetch={false} href={`/admin/customers/${c.customerId}`} className="text-[#155dfc] hover:underline">
                         {c.customerName}
                       </Link>
                     </td>
@@ -607,7 +607,7 @@ export function CashBankWorkspace({
                       {formatPaise(item.amountPaise)}
                     </td>
                     <td className="py-2 text-right">
-                      <Link href={item.href} className="inline-flex items-center gap-1 text-[#155dfc] hover:underline">
+                      <Link prefetch={false} href={item.href} className="inline-flex items-center gap-1 text-[#155dfc] hover:underline">
                         Open <ExternalLink size={11} />
                       </Link>
                     </td>

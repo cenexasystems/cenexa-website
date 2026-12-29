@@ -16,7 +16,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
       {error.digest && <p className="mt-3 font-mono text-xs text-slate-500">Reference: {error.digest}</p>}
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" onClick={reset} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Retry section</button>
-        <Link href="/admin" className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Go to dashboard</Link>
+        <Link prefetch={false} href="/admin" className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Go to dashboard</Link>
       </div>
     </main>
   );

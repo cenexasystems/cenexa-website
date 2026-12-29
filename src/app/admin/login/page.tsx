@@ -240,7 +240,7 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="text-center mt-6">
-          <Link
+          <Link prefetch={false}
             href="/"
             className="text-xs font-semibold text-slate-500 hover:text-[#124BFF] transition-colors"
           >

@@ -44,7 +44,7 @@ export function InvoicePrintModal({ invoice, onClose, onIssueDraft, onDeleteDraf
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {invoice.status === "DRAFT" && <>
-              <Link
+              <Link prefetch={false}
                 href={`/admin/finance/invoices/new?draftId=${encodeURIComponent(invoice.id)}`}
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
               >

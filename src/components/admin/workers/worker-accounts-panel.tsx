@@ -93,7 +93,7 @@ export function WorkerAccountsPanel({ workers }: { workers: WorkerEntity[] }) {
             Manage worker access to assigned projects and approved personal compensation.
           </p>
         </div>
-        <Link href="/worker" className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        <Link prefetch={false} href="/worker" className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
           Open Worker Portal
         </Link>
       </div>

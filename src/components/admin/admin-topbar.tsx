@@ -233,7 +233,7 @@ export function AdminTopbar({ onOpenMobile, hideHeader = false }: TopbarProps) {
               <div className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] bg-white rounded-xl shadow-lg border border-slate-100 p-3 z-50 text-xs space-y-2">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <span className="font-bold text-[#0B1F40]">Notifications ({activeCount})</span>
-                  <Link
+                  <Link prefetch={false}
                     href="/admin/system/notifications"
                     onClick={() => setShowNotifications(false)}
                     className="text-[10px] text-[#124BFF] hover:underline"
@@ -248,7 +248,7 @@ export function AdminTopbar({ onOpenMobile, hideHeader = false }: TopbarProps) {
                     </div>
                   ) : (
                     alerts.slice(0, 5).map((alt) => (
-                      <Link
+                      <Link prefetch={false}
                         key={alt.id}
                         href={alt.link}
                         onClick={() => setShowNotifications(false)}
@@ -278,7 +278,7 @@ export function AdminTopbar({ onOpenMobile, hideHeader = false }: TopbarProps) {
                   )}
                 </div>
                 <div className="pt-2 border-t border-slate-100 text-center">
-                  <Link
+                  <Link prefetch={false}
                     href="/admin/system/notifications"
                     onClick={() => setShowNotifications(false)}
                     className="text-[11px] font-bold text-[#124BFF] hover:underline"
