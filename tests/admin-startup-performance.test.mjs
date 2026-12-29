@@ -66,3 +66,16 @@ test("invoice page embeds its first record set in the server response", () => {
   assert.match(client, /useState<InvoiceEntity\[]>\(initialData\.invoices\)/);
   assert.match(client, /if \(skipInitialListLoad\.current\)/);
 });
+
+test("middleware refreshes sessions while the server layout owns the admin role check", () => {
+  const middleware = read("src/middleware.ts");
+  const layout = read("src/app/admin/layout.tsx");
+
+  assert.match(middleware, /supabase\.auth\.getSession\(\)/);
+  assert.doesNotMatch(middleware, /supabase\.auth\.getUser\(\)|admin_profiles/);
+  assert.match(middleware, /x-cenexa-admin-path/);
+  assert.match(middleware, /pathname === "\/admin\/login" \|\| pathname === "\/admin\/reset-password"/);
+  assert.match(layout, /await getAdminSession\(\)/);
+  assert.match(layout, /isAuthenticationScreen/);
+  assert.match(layout, /if \(!session\) redirect\("\/admin\/login"\)/);
+});

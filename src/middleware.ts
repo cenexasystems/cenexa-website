@@ -1,18 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { env, isSupabaseConfigured } from "@/lib/env";
-import { isAllowedAdminEmail } from "@/lib/auth/constants";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only protect /admin routes, excluding /admin/login and /admin/reset-password
-  if (
-    !pathname.startsWith("/admin") ||
-    pathname === "/admin/login" ||
-    pathname === "/admin/reset-password"
-  ) {
-    return NextResponse.next();
+  if (!pathname.startsWith("/admin")) return NextResponse.next();
+
+  // Forward the matched path to the shared admin layout so the public auth
+  // screens can bypass its workspace guard without relying on client state.
+  const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.set("x-cenexa-admin-path", pathname);
+  const nextResponse = () => NextResponse.next({ request: { headers: forwardedHeaders } });
+
+  if (pathname === "/admin/login" || pathname === "/admin/reset-password") {
+    return nextResponse();
   }
 
   const applyAdminSecurityHeaders = (res: NextResponse) => {
@@ -27,11 +29,7 @@ export async function middleware(request: NextRequest) {
 
   if (isSupabaseConfigured()) {
     try {
-      let response = NextResponse.next({
-        request: {
-          headers: request.headers,
-        },
-      });
+      let response = nextResponse();
 
       const supabase = createServerClient(
         env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -43,45 +41,26 @@ export async function middleware(request: NextRequest) {
             },
             set(name: string, value: string, options: CookieOptions) {
               request.cookies.set(name, value);
-              response = NextResponse.next({
-                request: {
-                  headers: request.headers,
-                },
-              });
+              response = nextResponse();
               response.cookies.set({ name, value, ...options });
             },
             remove(name: string, options: CookieOptions) {
               request.cookies.delete(name);
-              response = NextResponse.next({
-                request: {
-                  headers: request.headers,
-                },
-              });
+              response = nextResponse();
               response.cookies.set({ name, value: "", ...options, maxAge: 0 });
             },
           },
         }
       );
 
+      // Middleware only needs to refresh/check that a session cookie exists.
+      // The server admin layout performs the authoritative user and role check
+      // before rendering any protected workspace content.
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
+        data: { session },
+      } = await supabase.auth.getSession();
 
-      if (user && isAllowedAdminEmail(user.email) && user.email_confirmed_at) {
-        const { data: profile } = await supabase
-          .from("admin_profiles")
-          .select("id, role, is_active")
-          .eq("id", user.id)
-          .single();
-
-        if (
-          profile &&
-          (profile as { is_active: boolean; role: string }).is_active &&
-          (profile as { is_active: boolean; role: string }).role === "SUPER_ADMIN"
-        ) {
-          return applyAdminSecurityHeaders(response);
-        }
-      }
+      if (session) return applyAdminSecurityHeaders(response);
     } catch {
       // Fall through to login redirect
     }
