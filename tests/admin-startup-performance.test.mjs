@@ -26,7 +26,7 @@ test("dashboard startup uses one batched action and a light referral total", () 
 });
 
 test("dashboard renders core records before loading the rolling cash chart", () => {
-  const page = read("src/app/admin/page.tsx");
+  const page = read("src/app/admin/dashboard-client.tsx");
   const bootstrap = read("src/lib/data/dashboard-bootstrap.ts");
 
   assert.match(bootstrap, /export async function getDashboardSecondaryData/);
@@ -35,18 +35,34 @@ test("dashboard renders core records before loading the rolling cash chart", () 
 });
 
 test("dashboard page links do not start speculative protected page requests", () => {
-  const page = read("src/app/admin/page.tsx");
+  const page = read("src/app/admin/dashboard-client.tsx");
   const linkOpenings = [...page.matchAll(/<Link\b[^>]*>/g)].map(([opening]) => opening);
   assert.ok(linkOpenings.length > 0);
   assert.ok(linkOpenings.every((opening) => /prefetch=\{false\}/.test(opening)));
 });
 
+test("dashboard embeds its first financial summary in the server response", () => {
+  const page = read("src/app/admin/page.tsx");
+  assert.match(page, /await getDashboardBootstrapData\("COMBINED"/);
+  assert.match(page, /<AdminDashboardClient initialOverview=\{initialOverview\}/);
+});
+
 test("invoice reference lookups are batched and related row reads run concurrently", () => {
-  const page = read("src/app/admin/finance/invoices/page.tsx");
+  const page = read("src/app/admin/finance/invoices/invoice-workspace-client.tsx");
   const workspace = read("src/lib/data/invoice-workspace.ts");
   const invoices = read("src/lib/data/invoices.ts");
 
   assert.match(page, /getInvoiceReferenceData\(\)/);
   assert.match(workspace, /Promise\.all\(/);
   assert.match(invoices, /const \[customerResult, itemRows\] = await Promise\.all\(/);
+});
+
+test("invoice page embeds its first record set in the server response", () => {
+  const page = read("src/app/admin/finance/invoices/page.tsx");
+  const client = read("src/app/admin/finance/invoices/invoice-workspace-client.tsx");
+
+  assert.match(page, /await getInvoicePage\(/);
+  assert.match(page, /<InvoiceWorkspaceClient initialData=\{initialData\}/);
+  assert.match(client, /useState<InvoiceEntity\[]>\(initialData\.invoices\)/);
+  assert.match(client, /if \(skipInitialListLoad\.current\)/);
 });
