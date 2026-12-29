@@ -83,7 +83,7 @@ export function SubmissionSuccessDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center overscroll-contain bg-slate-950/45 p-3 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-[100] grid place-items-center overscroll-contain bg-slate-950/45 p-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] backdrop-blur-sm sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -95,7 +95,7 @@ export function SubmissionSuccessDialog({
         aria-labelledby="submission-success-title"
         aria-describedby="submission-success-description"
         tabIndex={-1}
-        className="relative max-h-[90dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl outline-none sm:p-6"
+        className="relative max-h-[calc(100dvh-24px)] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl outline-none sm:p-5"
       >
         <button
           ref={closeButton}
@@ -107,17 +107,17 @@ export function SubmissionSuccessDialog({
           <X size={18} aria-hidden="true" />
         </button>
 
-        <div className="mx-auto mt-2 grid h-12 w-12 place-items-center rounded-full bg-emerald-100 text-emerald-600">
-          <CheckCircle2 size={25} aria-hidden="true" />
+        <div className="mx-auto mt-2 grid h-11 w-11 place-items-center rounded-full bg-emerald-100 text-emerald-600">
+          <CheckCircle2 size={23} aria-hidden="true" />
         </div>
-        <h2 id="submission-success-title" className="mt-4 pr-5 text-center text-2xl font-bold tracking-tight text-[#0B1F40]">
+        <h2 id="submission-success-title" className="mt-3 pr-5 text-center text-xl font-bold tracking-tight text-[#0B1F40] sm:text-2xl">
           {title}
         </h2>
-        <p id="submission-success-description" className="mx-auto mt-2 max-w-sm text-center text-sm leading-6 text-slate-600">
+        <p id="submission-success-description" className="mx-auto mt-2 max-w-sm text-center text-sm leading-5 text-slate-600">
           {description}
         </p>
 
-        <div className="mt-5 space-y-4 rounded-xl bg-slate-50 p-4">
+        <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-3 sm:p-4">
           {detail && <div className="min-w-0">
             <p className="text-xs text-slate-500">Applied for</p>
             <p className="mt-1 break-words text-sm font-semibold text-slate-900">{detail}</p>
@@ -125,7 +125,7 @@ export function SubmissionSuccessDialog({
           <div className={`${detail ? "border-t border-slate-200 pt-3" : ""} min-w-0`}>
             <p className="text-xs text-slate-500">Application reference</p>
             <div className="mt-1 flex min-w-0 items-center gap-2">
-              <strong className="min-w-0 flex-1 break-all text-sm text-slate-900">{reference}</strong>
+              <strong className="min-w-0 flex-1 truncate text-sm text-slate-900" title={reference}>{reference}</strong>
               <button
                 type="button"
                 onClick={() => void copyReference()}

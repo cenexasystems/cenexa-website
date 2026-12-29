@@ -1514,6 +1514,9 @@ isOneToOne: false
 "generate_customer_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"generate_internship_application_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "generate_emi_instalment_invoice_atomic":
 { Args: { "p_emi_id": string,"p_instalment_id": string,"p_issue_as_draft"?: boolean }; Returns: string
                            },

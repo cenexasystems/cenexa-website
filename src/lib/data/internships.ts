@@ -3,7 +3,6 @@
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { recordAudit } from "./audit";
-import { generateNextCode } from "./code-seq";
 import { toBusinessTimestampBounds } from "@/lib/admin-controls/date-range";
 
 export type InternshipStatus = "NEW" | "SHORTLISTED" | "INTERVIEW" | "SELECTED" | "REJECTED";
@@ -104,7 +103,8 @@ export async function createInternshipApplication(
 ): Promise<InternshipApplicationEntity> {
   const parsed = createApplicantSchema.parse(input);
   const { supabase } = await requireAdminSession();
-  const code = await generateNextCode(supabase, "internship_applications", "application_code", "APP-");
+  const { data: code, error: codeError } = await supabase.rpc("generate_internship_application_code");
+  if (codeError || !code) throw new Error("Failed to create an application reference.");
 
   const { data, error } = await supabase
     .from("internship_applications")

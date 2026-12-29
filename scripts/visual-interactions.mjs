@@ -32,21 +32,26 @@ try {
     assert.equal(await page.locator("[data-scene-card]").count(), 6);
     await page.screenshot({ path: path.join(output, "home-mobile.png"), animations: "disabled" });
   });
-  await check("Mobile project preview and fullscreen", async () => {
+  await check("Responsive mobile project preview", async () => {
     await page.goto(`${base}/services/custom-billing-software`, { waitUntil: "domcontentloaded", timeout: 120000 });
-    await page.getByRole("button", { name: /View details for/ }).first().click();
-    const dialog = page.getByRole("dialog");
-    assert(await dialog.isVisible());
-    const box = await dialog.boundingBox();
-    assert(box && box.height <= 844 && box.width <= 390);
-    const contentHeight = await dialog.evaluate((element) => [...element.children].reduce((height, child) => height + child.getBoundingClientRect().height, 0));
-    assert(Math.abs(box.height - contentHeight) < 4, "Preview should fit its content");
-    await page.screenshot({ path: path.join(output, "preview-mobile.png"), animations: "disabled" });
-    await dialog.getByRole("button", { name: "Inspect fullscreen" }).click();
-    assert(await dialog.getByRole("button", { name: "Exit fullscreen image viewer" }).isVisible());
-    await dialog.getByRole("button", { name: "Exit fullscreen image viewer" }).click();
-    await dialog.getByRole("button", { name: "Close project preview" }).click();
-    assert(!(await dialog.isVisible()));
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.getByRole("button", { name: /View details for/ }).first().click();
+      const dialog = page.getByRole("dialog");
+      assert(await dialog.isVisible());
+      assert.equal(await dialog.getByRole("button", { name: "Inspect fullscreen" }).count(), 0);
+      const box = await dialog.boundingBox();
+      assert(box && box.height <= 844 && box.width <= width, `Preview must fit ${width}px viewport`);
+      const image = dialog.locator("img").first();
+      await image.waitFor({ state: "visible" });
+      const imageBox = await image.boundingBox();
+      assert(imageBox && imageBox.width > 0 && imageBox.height > 0, "Project image should render inside the preview");
+      assert(imageBox.x >= box.x && imageBox.x + imageBox.width <= box.x + box.width + 1, "Project image should stay within the dialog width");
+      if (width === 390) await page.screenshot({ path: path.join(output, "preview-mobile.png"), animations: "disabled" });
+      await dialog.getByRole("button", { name: "Close project preview" }).click();
+      assert(!(await dialog.isVisible()));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2));
+    }
   });
   await check("Mobile consultation form", async () => {
     await page.goto(`${base}/contact`, { waitUntil: "domcontentloaded", timeout: 120000 });

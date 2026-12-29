@@ -125,7 +125,12 @@ export async function POST(request: NextRequest) {
     }
     uploadedPath = objectPath;
 
-    const code = `APP-${new Date().getFullYear()}-${submissionId.replaceAll("-", "").toUpperCase()}`;
+    const { data: code, error: codeError } = await adminDb.rpc("generate_internship_application_code");
+    if (codeError || !code) {
+      await adminDb.storage.from("internship-resumes").remove([objectPath]);
+      uploadedPath = null;
+      return NextResponse.json({ error: "We could not create an application reference. Please try again." }, { status: 500 });
+    }
     const { data: appRow, error: appErr } = await adminDb
       .from("internship_applications")
       .insert({
