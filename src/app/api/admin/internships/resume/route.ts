@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminApiRequest } from "@/lib/auth/verify-admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildUniqueObjectPath, validateUploadedFileBytes } from "@/lib/storage/file-validation";
+import { INTERNSHIP_RESUME_SIZE_ERROR, MAX_INTERNSHIP_RESUME_BYTES } from "@/lib/storage/upload-limits";
 
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB (matches internship-resumes bucket)
+const MAX_BYTES = MAX_INTERNSHIP_RESUME_BYTES;
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAdminApiRequest(request);
@@ -21,6 +22,9 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file");
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "Resume PDF file is required." }, { status: 400 });
+    }
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json({ error: INTERNSHIP_RESUME_SIZE_ERROR }, { status: 413 });
     }
 
     const validated = await validateUploadedFileBytes(file, ["application/pdf"], MAX_BYTES);
@@ -60,9 +64,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, path: objectPath });
   } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to upload resume";
+    const isSizeError = message.toLowerCase().includes("size");
+    const isFileValidationError = isSizeError || message.includes("Unsupported") || message.includes("signature");
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to upload resume" },
-      { status: 500 }
+      { error: message },
+      { status: isSizeError ? 413 : isFileValidationError ? 400 : 500 }
     );
   }
 }

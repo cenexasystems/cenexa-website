@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildUniqueObjectPath, validateUploadedFileBytes } from "@/lib/storage/file-validation";
+import { INTERNSHIP_RESUME_SIZE_ERROR, MAX_INTERNSHIP_RESUME_BYTES } from "@/lib/storage/upload-limits";
 import { APPROVED_INTERNSHIP_DOMAINS } from "@/lib/internship-domains";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = MAX_INTERNSHIP_RESUME_BYTES;
 const MAX_REQUEST_BYTES = MAX_BYTES + 256 * 1024;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -36,7 +37,7 @@ function checkRateLimit(ip: string): boolean {
 export async function POST(request: NextRequest) {
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > MAX_REQUEST_BYTES) {
-    return NextResponse.json({ error: "The resume upload exceeds the 10 MB limit." }, { status: 413 });
+    return NextResponse.json({ error: INTERNSHIP_RESUME_SIZE_ERROR }, { status: 413 });
   }
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!checkRateLimit(ip)) {
@@ -103,6 +104,9 @@ export async function POST(request: NextRequest) {
 
     if (!(resume instanceof File)) {
       return NextResponse.json({ error: "A PDF resume file is required." }, { status: 400 });
+    }
+    if (resume.size > MAX_BYTES) {
+      return NextResponse.json({ error: INTERNSHIP_RESUME_SIZE_ERROR }, { status: 413 });
     }
 
     const validated = await validateUploadedFileBytes(resume, ["application/pdf"], MAX_BYTES);
@@ -190,7 +194,7 @@ export async function POST(request: NextRequest) {
     const message = err instanceof Error ? err.message : "Failed to submit internship application";
     if (message.includes("signature")) return NextResponse.json({ error: "The selected file does not contain a valid PDF. Please choose a readable PDF resume." }, { status: 400 });
     if (message.includes("Unsupported")) return NextResponse.json({ error: "Upload your resume as a PDF file." }, { status: 400 });
-    if (message.toLowerCase().includes("size")) return NextResponse.json({ error: "The PDF must be between 1 byte and 10 MB." }, { status: 400 });
+    if (message.toLowerCase().includes("size")) return NextResponse.json({ error: "The PDF must be non-empty and no larger than 2 MB." }, { status: 400 });
     return NextResponse.json({ error: "We could not submit your application. Please try again." }, { status: 500 });
   }
 }

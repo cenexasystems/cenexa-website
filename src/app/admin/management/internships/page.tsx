@@ -9,6 +9,7 @@ import { AdminModulePage } from "@/components/admin/admin-module-page";
 import { AdminFilterToolbar } from "@/components/admin/admin-filter-toolbar";
 import { useAdminRefresh } from "@/components/admin/use-admin-refresh";
 import { INTERNSHIP_DOMAINS, LEGACY_INTERNSHIP_TRACKS } from "@/lib/internship-domains";
+import { INTERNSHIP_RESUME_SIZE_ERROR, MAX_INTERNSHIP_RESUME_BYTES } from "@/lib/storage/upload-limits";
 import { normalizeAdminDateRange, type AdminDatePreset } from "@/lib/admin-controls/date-range";
 import { downloadReport, type ReportFormat } from "@/lib/admin-controls/report-export";
 import {
@@ -57,6 +58,7 @@ export default function InternshipsPage() {
   const [uploadingResume, setUploadingResume] = useState(false);
 
   const uploadResumeFile = async (file: File): Promise<string> => {
+    if (file.size > MAX_INTERNSHIP_RESUME_BYTES) throw new Error(INTERNSHIP_RESUME_SIZE_ERROR);
     const fd = new FormData();
     fd.append("file", file);
     const res = await fetch("/api/admin/internships/resume", {
@@ -381,12 +383,23 @@ export default function InternshipsPage() {
               />
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Resume PDF (Private Storage, max 10 MB)
+                  Resume PDF (Private Storage, max 2 MB)
                 </label>
                 <input
                   type="file"
                   accept="application/pdf"
-                  onChange={(e) => { uploadedResumePath.current = undefined; setResumeFile(e.target.files?.[0] || null); }}
+                  onChange={(e) => {
+                    const file = e.currentTarget.files?.[0] || null;
+                    uploadedResumePath.current = undefined;
+                    if (file && file.size > MAX_INTERNSHIP_RESUME_BYTES) {
+                      e.currentTarget.value = "";
+                      setResumeFile(null);
+                      setError(INTERNSHIP_RESUME_SIZE_ERROR);
+                      return;
+                    }
+                    setError(null);
+                    setResumeFile(file);
+                  }}
                   className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:font-semibold file:text-slate-700"
                 />
               </div>
@@ -489,7 +502,12 @@ export default function InternshipsPage() {
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) handleReplaceDrawerResume(selectedApplicant.id, f);
+                        if (f && f.size > MAX_INTERNSHIP_RESUME_BYTES) {
+                          e.currentTarget.value = "";
+                          setError(INTERNSHIP_RESUME_SIZE_ERROR);
+                          return;
+                        }
+                        if (f) void handleReplaceDrawerResume(selectedApplicant.id, f);
                       }}
                     />
                   </label>

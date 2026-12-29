@@ -6,6 +6,7 @@ import { SubmissionSuccessDialog } from "@/components/public/submission-success-
 import { buildInternshipWhatsAppMessage, buildWhatsAppUrl, formatSubmissionTimeIST } from "@/lib/whatsapp";
 import { COMPANY_PUBLIC_EMAIL } from "@/lib/company-contact";
 import { INTERNSHIP_DOMAINS } from "@/lib/internship-domains";
+import { INTERNSHIP_RESUME_SIZE_ERROR, MAX_INTERNSHIP_RESUME_BYTES } from "@/lib/storage/upload-limits";
 
 type SavedApplication = { applicationCode: string; roleApplied: string; fullName: string; createdAt: string };
 
@@ -75,8 +76,8 @@ export function InternshipApplicationForm({
       );
       return;
     }
-    if (file.type !== "application/pdf" || file.size > 10 * 1024 * 1024 || file.size === 0) {
-      setError("Upload a non-empty PDF resume up to 10 MB.");
+    if (file.type !== "application/pdf" || file.size > MAX_INTERNSHIP_RESUME_BYTES || file.size === 0) {
+      setError(file.size > MAX_INTERNSHIP_RESUME_BYTES ? INTERNSHIP_RESUME_SIZE_ERROR : "Upload a non-empty PDF resume up to 2 MB.");
       return;
     }
 
@@ -258,7 +259,7 @@ export function InternshipApplicationForm({
           </div>
           <div>
             <label htmlFor="internship-resume-input" className="block text-[13px] sm:text-xs font-semibold text-slate-700 mb-1">
-              Resume (PDF only, max 10 MB) <span className="text-rose-600">*</span>
+              Resume (PDF only, max 2 MB) <span className="text-rose-600">*</span>
             </label>
             <input
               ref={resumeInputRef}
@@ -268,7 +269,14 @@ export function InternshipApplicationForm({
               required
               accept="application/pdf,.pdf"
               onChange={(event) => {
-                setResumeFile(event.target.files?.[0] || null);
+                const file = event.currentTarget.files?.[0] || null;
+                if (file && file.size > MAX_INTERNSHIP_RESUME_BYTES) {
+                  event.currentTarget.value = "";
+                  setResumeFile(null);
+                  setError(INTERNSHIP_RESUME_SIZE_ERROR);
+                  return;
+                }
+                setResumeFile(file);
                 setError(null);
               }}
               className="sr-only"
