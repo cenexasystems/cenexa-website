@@ -117,14 +117,14 @@ export function SubmissionSuccessDialog({
           {description}
         </p>
 
-        <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-3 sm:p-4">
+        <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-2.5 sm:p-3">
           {detail && <div className="min-w-0">
             <p className="text-xs text-slate-500">Applied for</p>
             <p className="mt-1 break-words text-sm font-semibold text-slate-900">{detail}</p>
           </div>}
-          <div className={`${detail ? "border-t border-slate-200 pt-3" : ""} min-w-0`}>
+          <div className={`${detail ? "border-t border-slate-200 pt-2" : ""} min-w-0`}>
             <p className="text-xs text-slate-500">Application reference</p>
-            <div className="mt-1 flex min-w-0 items-center gap-2">
+            <div className="mt-0.5 flex min-w-0 items-center gap-2">
               <strong className="min-w-0 flex-1 truncate text-sm text-slate-900" title={reference}>{reference}</strong>
               <button
                 type="button"
@@ -135,7 +135,7 @@ export function SubmissionSuccessDialog({
                 {copyState === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
               </button>
             </div>
-            <p aria-live="polite" className="mt-1 min-h-4 text-xs text-slate-500">
+            <p aria-live="polite" className={copyState === "idle" ? "sr-only" : "mt-1 text-xs text-slate-500"}>
               {copyState === "copied" ? "Reference copied." : copyState === "failed" ? "Could not copy. You can select the reference above." : ""}
             </p>
           </div>
