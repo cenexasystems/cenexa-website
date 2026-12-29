@@ -180,23 +180,30 @@ export async function getInvoicePage(input: InvoiceListOptions = {}): Promise<{ 
   const invoiceRows = (data || []) as Record<string, unknown>[];
   const invoiceIds = invoiceRows.map((row) => String(row.id));
   const relatedCustomerIds = [...new Set(invoiceRows.map((row) => String(row.customer_id)))];
-  const customerResult = relatedCustomerIds.length ? await supabase.from("customers").select("id, company_name, gstin, code").in("id", relatedCustomerIds) : { data: [], error: null };
+  const [customerResult, itemRows] = await Promise.all([
+    relatedCustomerIds.length
+      ? supabase.from("customers").select("id, company_name, gstin, code").in("id", relatedCustomerIds)
+      : Promise.resolve({ data: [], error: null }),
+    (async () => {
+      const rows: Record<string, unknown>[] = [];
+      for (let offset = 0; invoiceIds.length; offset += 200) {
+        const items = await supabase.from("invoice_items").select("*").in("invoice_id", invoiceIds).order("id", { ascending: true }).range(offset, offset + 199);
+        if (items.error) throw new Error("Unable to load invoice services.");
+        rows.push(...((items.data || []) as Record<string, unknown>[]));
+        if ((items.data?.length || 0) < 200) break;
+      }
+      return rows;
+    })(),
+  ]);
   if (customerResult.error) throw new Error("Unable to load invoice customers.");
   const customerMap = new Map<string, { company_name: string; gstin?: string; code?: string }>();
   for (const customer of customerResult.data || []) customerMap.set(String(customer.id), { company_name: String(customer.company_name), gstin: customer.gstin || undefined, code: customer.code || undefined });
   const itemsMap = new Map<string, InvoiceItemEntity[]>();
-  if (invoiceIds.length) {
-    for (let offset = 0; ; offset += 200) {
-      const items = await supabase.from("invoice_items").select("*").in("invoice_id", invoiceIds).order("id", { ascending: true }).range(offset, offset + 199);
-      if (items.error) throw new Error("Unable to load invoice services.");
-      for (const item of (items.data || []) as Record<string, unknown>[]) {
-        const invoiceId = String(item.invoice_id);
-        const list = itemsMap.get(invoiceId) || [];
-        list.push({ id: String(item.id), invoiceId, serviceId: item.service_id ? String(item.service_id) : undefined, description: String(item.description), ratePaise: Number(item.rate_paise || 0), quantity: Number(item.quantity || 1), billingTimeline: String(item.billing_timeline) as InvoiceItemEntity["billingTimeline"], startDate: item.start_date ? String(item.start_date) : undefined, endDate: item.end_date ? String(item.end_date) : undefined, discountType: item.discount_type ? String(item.discount_type) as InvoiceItemEntity["discountType"] : "NONE", discountValue: Number(item.discount_value || 0), discountPaise: Number(item.discount_paise || 0), amountPaise: Number(item.amount_paise || 0) });
-        itemsMap.set(invoiceId, list);
-      }
-      if ((items.data?.length || 0) < 200) break;
-    }
+  for (const item of itemRows) {
+    const invoiceId = String(item.invoice_id);
+    const list = itemsMap.get(invoiceId) || [];
+    list.push({ id: String(item.id), invoiceId, serviceId: item.service_id ? String(item.service_id) : undefined, description: String(item.description), ratePaise: Number(item.rate_paise || 0), quantity: Number(item.quantity || 1), billingTimeline: String(item.billing_timeline) as InvoiceItemEntity["billingTimeline"], startDate: item.start_date ? String(item.start_date) : undefined, endDate: item.end_date ? String(item.end_date) : undefined, discountType: item.discount_type ? String(item.discount_type) as InvoiceItemEntity["discountType"] : "NONE", discountValue: Number(item.discount_value || 0), discountPaise: Number(item.discount_paise || 0), amountPaise: Number(item.amount_paise || 0) });
+    itemsMap.set(invoiceId, list);
   }
   const total = count ?? 0;
   return { invoices: invoiceRows.map((row) => mapInvoiceRow(row, customerMap, itemsMap)), total, totalPages: Math.max(1, Math.ceil(total / limit)) };

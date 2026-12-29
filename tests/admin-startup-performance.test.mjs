@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("admin navigation does not prefetch the entire authenticated workspace", () => {
+  const sidebar = read("src/components/admin/admin-sidebar.tsx");
+  assert.match(sidebar, /href=\{item\.href\}\s+prefetch=\{false\}/);
+  assert.match(sidebar, /href="\/admin" prefetch=\{false\}/);
+});
+
+test("dashboard startup uses one batched action and a light referral total", () => {
+  const page = read("src/app/admin/page.tsx");
+  const bootstrap = read("src/lib/data/dashboard-bootstrap.ts");
+  const metrics = read("src/lib/data/dashboard-metrics.ts");
+  const overview = metrics.slice(metrics.indexOf("export async function getDashboardOverviewData"), metrics.indexOf("export async function getFinancialReportsData"));
+
+  assert.match(page, /await getDashboardBootstrapData\(/);
+  assert.match(bootstrap, /Promise\.all\(/);
+  assert.match(bootstrap, /getLegacyReferralPayablePaise\(/);
+  assert.equal((metrics.match(/getInvoicesForExport\(/g) || []).length, 1);
+  assert.match(metrics, /getWorkerPayrollSummaries\(division, payrollLedgerPromise\)/);
+  assert.doesNotMatch(overview, /getCalendarEvents\(|getLeads\(|getAuditLogs\(|getAdvanceOrders\(/);
+  assert.match(overview, /financialMetrics: financialSummary/);
+});
+
+test("invoice reference lookups are batched and related row reads run concurrently", () => {
+  const page = read("src/app/admin/finance/invoices/page.tsx");
+  const workspace = read("src/lib/data/invoice-workspace.ts");
+  const invoices = read("src/lib/data/invoices.ts");
+
+  assert.match(page, /getInvoiceReferenceData\(\)/);
+  assert.match(workspace, /Promise\.all\(/);
+  assert.match(invoices, /const \[customerResult, itemRows\] = await Promise\.all\(/);
+});

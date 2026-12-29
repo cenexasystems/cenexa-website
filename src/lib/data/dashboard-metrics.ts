@@ -11,10 +11,6 @@ import { getExpensesForExport } from "./expenses";
 import { getExpenses } from "./expenses";
 import { getRefundsForExport } from "./refunds";
 import { getRefunds } from "./refunds";
-import { getCalendarEvents } from "./calendar";
-import { getLeads } from "./leads";
-import { getAuditLogs } from "./audit";
-import { getAdvanceOrders } from "./advances";
 import { getCreditAgingReport } from "./credit-emi";
 import { getWorkerPayrollLedger, getWorkerPayrollSummaries } from "./payroll";
 import { getReferralCommissionEvents, getReferralPayouts } from "./referrals";
@@ -99,18 +95,22 @@ export async function getFinancialOperationalMetrics(
   division: "COMBINED" | "WEB_DEV" | "DIGITAL_MKT" = "COMBINED",
   dateRange: AdminDateRange = {}
 ): Promise<FinancialOperationalMetrics> {
-  const [invoices, outstandingInvoices, payments, expenses, refunds, payrollEntries, payrollSummaries, referralCommissions, referralPayouts] =
+  const payrollLedgerPromise = getWorkerPayrollLedger({ division });
+  const payrollSummariesPromise = getWorkerPayrollSummaries(division, payrollLedgerPromise);
+  const [allInvoices, payments, expenses, refunds, payrollEntries, payrollSummaries, referralCommissions, referralPayouts] =
     await Promise.all([
-      getInvoicesForExport({ division, status: "ALL", dateFrom: dateRange.from, dateTo: dateRange.to }),
       getInvoicesForExport({ division, status: "ALL" }),
       getPaymentsForExport({ division, dateFrom: dateRange.from, dateTo: dateRange.to }),
       getExpensesForExport({ division, dateFrom: dateRange.from, dateTo: dateRange.to }),
       getRefundsForExport({ division, dateFrom: dateRange.from, dateTo: dateRange.to }),
-      getWorkerPayrollLedger({ division }),
-      getWorkerPayrollSummaries(division),
+      payrollLedgerPromise,
+      payrollSummariesPromise,
       getReferralCommissionEvents({ dateFrom: dateRange.from, dateTo: dateRange.to }),
       getReferralPayouts(),
     ]);
+
+  const invoices = allInvoices.filter((invoice) => inDateRange(invoice.issueDate, dateRange));
+  const outstandingInvoices = allInvoices;
 
   const periodPayments = payments;
   const periodExpenses = expenses;
@@ -285,90 +285,19 @@ export async function getDashboardOverviewData(
   division: "COMBINED" | "WEB_DEV" | "DIGITAL_MKT" = "COMBINED",
   dateRange: AdminDateRange = {}
 ) {
-  const [
-    financialMetrics,
-    masterMetrics,
-    events,
-    leads,
-    auditLogs,
-    advances,
-  ] = await Promise.all([
+  const [financialMetrics, projects] = await Promise.all([
     getFinancialOperationalMetrics(division, dateRange),
-    getMasterDataOperationalMetrics(division),
-    getCalendarEvents(),
-    getLeads("ALL", division === "COMBINED" ? "ALL" : division),
-    getAuditLogs(10),
-    getAdvanceOrders(division),
+    getProjects({ division, status: "ALL" }),
   ]);
 
-  const { invoices, payments } = financialMetrics.sourceData;
-  const { workers } = masterMetrics.sourceData;
-
-  const activeAdvances = advances.filter((a) => a.status !== "SETTLED" && a.balancePaise > 0);
-  const advanceBreakdown = {
-    historicalReceivedPaise: advances.reduce((s, a) => s + a.receivedPaise, 0),
-    activeCount: activeAdvances.length,
-    activeOrderValuePaise: activeAdvances.reduce((s, a) => s + a.totalOrderValuePaise, 0),
-    activeReceivedPaise: activeAdvances.reduce((s, a) => s + a.receivedPaise, 0),
-    activeRemainingPaise: activeAdvances.reduce((s, a) => s + a.balancePaise, 0),
-    items: activeAdvances.map((a) => ({
-      id: a.id,
-      advanceNumber: a.advanceNumber,
-      customerId: a.customerId,
-      customerName: a.customerName || "Customer",
-      totalOrderValuePaise: a.totalOrderValuePaise,
-      receivedPaise: a.receivedPaise,
-      balancePaise: a.balancePaise,
-      nextDueDate: a.nextDueDate || "—",
-      status: a.status,
-    })),
-  };
-
-  const nonDraftInvoices = invoices.filter((i) => i.status !== "DRAFT" && i.status !== "CANCELLED");
-  const activeCreditInvoices = nonDraftInvoices.filter((i) => i.status !== "PAID" && i.balancePaise > 0);
-  const creditBreakdown = {
-    historicalCollectedPaise: nonDraftInvoices
-      .filter((i) => i.invoiceType === "CREDIT")
-      .reduce((s, i) => s + i.paidPaise, 0),
-    activeCount: activeCreditInvoices.length,
-    activeTotalPaise: activeCreditInvoices.reduce((s, i) => s + i.totalPaise, 0),
-    activePaidPaise: activeCreditInvoices.reduce((s, i) => s + i.paidPaise, 0),
-    activeRemainingPaise: activeCreditInvoices.reduce((s, i) => s + i.balancePaise, 0),
-    items: activeCreditInvoices.map((i) => ({
-      id: i.id,
-      invoiceNumber: i.invoiceNumber,
-      invoiceType: i.invoiceType,
-      customerId: i.customerId,
-      customerName: i.customerName || "Customer",
-      totalPaise: i.totalPaise,
-      paidPaise: i.paidPaise,
-      balancePaise: i.balancePaise,
-      dueDate: i.dueDate,
-      status: i.status,
-    })),
-  };
-
-  const stageCounts = ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "WON", "LOST"].map((stage) => {
-    const items = leads.filter((l) => l.stage === stage);
-    return {
-      stage,
-      count: items.length,
-      valuePaise: items.reduce((s, l) => s + l.estimatedValuePaise, 0),
-    };
-  });
+  const { sourceData, ...financialSummary } = financialMetrics;
 
   return {
-    financialMetrics,
-    masterMetrics,
-    obligationBreakdowns: {
-      advances: advanceBreakdown,
-      credits: creditBreakdown,
-    },
-    recentTransactions: payments.slice(0, 10),
-    upcomingEvents: events.slice(0, 5),
-    leadFunnel: stageCounts,
-    workers: workers.slice(0, 8),
-    recentActivities: auditLogs,
+    financialMetrics: financialSummary,
+    projects,
+    recentTransactions: sourceData.payments.slice(0, 10).map(({ id, customerName, paymentMode, paymentDate, amountPaise }) => ({ id, customerName, paymentMode, paymentDate, amountPaise })),
+    recentExpenses: sourceData.expenses.filter((expense) => expense.paidPaise > 0).slice(0, 2).map(({ id, vendorName, paymentMode, expenseDate, paidPaise }) => ({ id, vendorName, paymentMode, expenseDate, paidPaise })),
+    recentRefunds: sourceData.refunds.filter((refund) => refund.status === "PROCESSED" && refund.refundMode !== "CREDIT_NOTE").slice(0, 1).map(({ id, customerName, refundMode, processedAt, refundAmountPaise }) => ({ id, customerName, refundMode, processedAt, refundAmountPaise })),
   };
 }
 

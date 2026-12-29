@@ -160,6 +160,19 @@ export async function getReferralPartners(referredCustomerId?: string): Promise<
   }));
 }
 
+/** Lightweight dashboard total that avoids loading customer names and referral history. */
+export async function getLegacyReferralPayablePaise(): Promise<number> {
+  const { supabase } = await requireAdminSession();
+  let payablePaise = 0;
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase.from("referral_partners").select("balance_paise").order("id", { ascending: true }).range(offset, offset + 499);
+    if (error) throw new Error(`Failed to load legacy referral payable total: ${error.message}`);
+    payablePaise += (data || []).reduce((total, row) => total + Number(row.balance_paise || 0), 0);
+    if ((data || []).length < 500) break;
+  }
+  return payablePaise;
+}
+
 export async function createReferralPartner(input: {
   partnerName: string;
   contactPhone?: string;

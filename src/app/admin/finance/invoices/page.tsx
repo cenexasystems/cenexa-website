@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -21,9 +21,7 @@ import {
   deleteDraftInvoice,
   CreateInvoiceInput,
 } from "@/lib/data/invoices";
-import { getCustomers } from "@/lib/data/customers";
-import { getServices } from "@/lib/data/services";
-import { getAdvanceOrders } from "@/lib/data/advances";
+import { getInvoiceReferenceData } from "@/lib/data/invoice-workspace";
 import { CreateInvoiceModal } from "@/components/admin/billing/create-invoice-modal";
 import { InvoicePrintModal } from "@/components/admin/billing/invoice-print-modal";
 import { AdminFilterToolbar } from "@/components/admin/admin-filter-toolbar";
@@ -68,11 +66,19 @@ export default function InvoicesPage() {
     dateFrom: dateFrom || undefined, dateTo: dateTo || undefined,
     search: searchQuery || undefined, invoiceId: linkedInvoiceId || undefined,
   });
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const requestId = ++listRequest.current;
     setLoading(true); setLoadError("");
     try {
-      const result = await getInvoicePage({ ...listOptions(), page, limit: 20 });
+      const result = await getInvoicePage({
+        division,
+        dateFrom: dateFrom || undefined,
+        dateTo: dateTo || undefined,
+        search: searchQuery || undefined,
+        invoiceId: linkedInvoiceId || undefined,
+        page,
+        limit: 20,
+      });
       if (requestId !== listRequest.current) return;
       if (page > result.totalPages) { setPage(result.totalPages); return; }
       const invData = result.invoices;
@@ -84,7 +90,7 @@ export default function InvoicesPage() {
     } finally {
       if (requestId === listRequest.current) setLoading(false);
     }
-  };
+  }, [division, dateFrom, dateTo, searchQuery, linkedInvoiceId, page]);
 
   useAdminRefresh(loadData);
 
@@ -94,10 +100,10 @@ export default function InvoicesPage() {
   }, []);
 
   useEffect(() => {
-    Promise.all([getCustomers(), getServices(), getAdvanceOrders()]).then(([customerData, serviceData, advanceData]) => {
-      setCustomers(customerData.customers);
-      setServices(serviceData);
-      setAdvances(advanceData);
+    getInvoiceReferenceData().then((referenceData) => {
+      setCustomers(referenceData.customers);
+      setServices(referenceData.services);
+      setAdvances(referenceData.advances);
     }).catch((error) => console.error("Invoice reference data failed to load", error));
   }, []);
 
@@ -106,7 +112,7 @@ export default function InvoicesPage() {
     setLoading(true);
     const timer = window.setTimeout(() => { void loadData(); }, searchQuery ? 250 : 0);
     return () => { window.clearTimeout(timer); listRequest.current += 1; };
-  }, [division, dateFrom, dateTo, searchQuery, linkedInvoiceId, page]);
+  }, [division, dateFrom, dateTo, searchQuery, linkedInvoiceId, page, loadData]);
 
   const handleExportCsv = (format: ReportFormat) => { void (async () => {
     try {

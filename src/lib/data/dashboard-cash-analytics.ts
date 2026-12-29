@@ -34,7 +34,7 @@ export async function getDashboardCashAnalytics(input: { division: CashDivision;
   const periodStart = input.from && input.from < months[0].start ? input.from : months[0].start;
   const paymentFrom = input.from ? periodStart : undefined;
   const paymentTo = input.to ? (input.to > months[months.length - 1].end ? input.to : months[months.length - 1].end) : undefined;
-  const [invoices, payments, advances, expenses, refunds, payrollLedger, payouts] = await Promise.all([
+  const [invoices, payments, advances, expenses, refunds, payrollLedger, payouts, { supabase }] = await Promise.all([
     getInvoicesForExport({ division: input.division, status: "ALL" }),
     getPaymentsForExport({ division: input.division, dateFrom: paymentFrom, dateTo: paymentTo }),
     getAdvanceOrders(input.division),
@@ -42,8 +42,8 @@ export async function getDashboardCashAnalytics(input: { division: CashDivision;
     getRefundsForExport({ division: input.division, dateFrom: paymentFrom, dateTo: paymentTo, status: "ALL" }),
     getWorkerPayrollLedger({ division: "COMBINED" }),
     getReferralPayouts(),
+    requireAdminSession(),
   ]);
-  const { supabase } = await requireAdminSession();
   const advanceAllocations: Array<{ advanceId: string; invoiceId: string; amountPaise: number; createdAt: string }> = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await supabase.from("advance_allocations").select("advance_id, invoice_id, amount_paise, allocated_at").order("allocated_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + 499);

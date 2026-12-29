@@ -120,7 +120,7 @@ export function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseM
       >
         {/* Brand Header */}
         <div className={`h-[78px] flex items-center justify-between px-4 border-b flex-shrink-0 relative z-10 ${darkWorkspace ? "border-white/10" : "border-[#edf0f6]"}`}>
-          <Link href="/admin" className="flex items-center gap-3 overflow-hidden">
+          <Link href="/admin" prefetch={false} className="flex items-center gap-3 overflow-hidden">
             {compact ? <CenexaMark /> : <Logo invert={darkWorkspace} />}
           </Link>
           {mobileOpen && <button type="button" onClick={onCloseMobile} aria-label="Close sidebar" className="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"><X size={18} /></button>}
@@ -157,6 +157,7 @@ export function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseM
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={false}
                     onClick={onCloseMobile}
                 className={`flex min-h-10 items-center gap-3 px-3 rounded-[8px] text-sm font-medium transition-colors group ${
                       isActive
@@ -200,6 +201,7 @@ export function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseM
         <div className={`p-3 border-t flex-shrink-0 relative z-10 ${darkWorkspace ? "border-white/10" : "border-[#edf0f6]"}`}>
           <Link
             href="/admin/login"
+            prefetch={false}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${darkWorkspace ? "text-[#a8b7d5] hover:bg-white/10 hover:text-white" : "text-slate-500 hover:text-red-600 hover:bg-red-50/60"} ${
               compact ? "justify-center" : ""
             }`}

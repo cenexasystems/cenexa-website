@@ -378,7 +378,8 @@ export async function getWorkerPayrollLedger(options?: {
 }
 
 export async function getWorkerPayrollSummaries(
-  division?: "COMBINED" | "WEB_DEV" | "DIGITAL_MKT"
+  division?: "COMBINED" | "WEB_DEV" | "DIGITAL_MKT",
+  ledgerPromise?: Promise<WorkerPayrollEntryEntity[]>,
 ): Promise<WorkerPayrollSummary[]> {
   const { supabase } = await requireAdminSession();
 
@@ -402,7 +403,11 @@ export async function getWorkerPayrollSummaries(
     }
     return rows;
   };
-  const [wrkRows, compRows, entries] = await Promise.all([getAllWorkers(), getAllCompensation(), getWorkerPayrollLedger({ division })]);
+  const [wrkRows, compRows, entries] = await Promise.all([
+    getAllWorkers(),
+    getAllCompensation(),
+    ledgerPromise || getWorkerPayrollLedger({ division }),
+  ]);
 
   const compMap = new Map<string, number>(
     ((compRows || []) as { worker_id: string; monthly_salary_paise: number }[]).map((c) => [
