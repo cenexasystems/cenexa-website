@@ -115,8 +115,8 @@ export type SelectedWorkProject = {
 };
 
 export const selectedWorkProjects: SelectedWorkProject[] = [
-  { id: "red-rose-sweets", number: "01", category: "SWEETS & BAKERY", title: "Red Rose Sweets", copy: "Online ordering · bakery · catering", imageSrc: "/images/portfolio/websites/red-rose-sweets.png", imageAlt: "Red Rose Sweets approved website screenshot", href: "https://redrosesweets.com" },
-  { id: "shawarma-inn", number: "02", category: "RESTAURANT", title: "Shawarma Inn", copy: "Restaurant menus · ordering · branches", imageSrc: "/images/portfolio/websites/shawarma-inn.png", imageAlt: "Shawarma Inn approved restaurant website screenshot", href: "https://www.shawarmainn.in/" },
-  { id: "shalistone", number: "03", category: "E-COMMERCE", title: "Shalistone", copy: "Kids apparel · storefront · product collections", imageSrc: "/images/portfolio/websites/shali-stone.png", imageAlt: "Shalistone approved e-commerce website screenshot", href: "https://shalistone.com" },
+  { id: "red-rose-sweets", number: "01", category: "SWEETS & BAKERY", title: "Red Rose Sweets", copy: "Online ordering · bakery · catering", imageSrc: "/images/portfolio/websites/red-rose-sweets.webp", imageAlt: "Red Rose Sweets approved website screenshot", href: "https://redrosesweets.com" },
+  { id: "shawarma-inn", number: "02", category: "RESTAURANT", title: "Shawarma Inn", copy: "Restaurant menus · ordering · branches", imageSrc: "/images/portfolio/websites/shawarma-inn.webp", imageAlt: "Shawarma Inn approved restaurant website screenshot", href: "https://www.shawarmainn.in/" },
+  { id: "shalistone", number: "03", category: "E-COMMERCE", title: "Shalistone", copy: "Kids apparel · storefront · product collections", imageSrc: "/images/portfolio/websites/shali-stone.webp", imageAlt: "Shalistone approved e-commerce website screenshot", href: "https://shalistone.com" },
   { id: "palani-bed-house", number: "04", category: "HOME FURNISHINGS", title: "Palani Bed House", copy: "Mattresses · bedroom furniture · online store", imageSrc: "/images/portfolio/websites/palani-bed.webp", imageAlt: "Palani Bed House approved website screenshot", href: "https://www.palanibedhouse.in/" },
 ];

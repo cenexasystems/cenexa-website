@@ -5,11 +5,15 @@ import { ProjectImagePreview } from "./project-image-preview";
 type ProjectShowcaseCardProps = {
   project: ShowcaseProject;
   sizes?: string;
+  priority?: boolean;
+  eager?: boolean;
 };
 
 export function ProjectShowcaseCard({
   project,
   sizes = "(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw",
+  priority = false,
+  eager = false,
 }: ProjectShowcaseCardProps) {
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#175cff]/35 hover:shadow-md">
@@ -18,6 +22,10 @@ export function ProjectShowcaseCard({
           src={project.imageSrc}
           alt={project.imageAlt}
           fill
+          priority={priority}
+          loading={priority || eager ? "eager" : undefined}
+          fetchPriority={priority ? "high" : undefined}
+          unoptimized={project.imageSrc.endsWith(".webp")}
           sizes={sizes}
           className={`${project.imageFit === "contain" ? "object-contain" : "object-cover"} p-1.5 transition-transform duration-300 group-hover:scale-[1.015]`}
         />

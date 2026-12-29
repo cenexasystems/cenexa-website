@@ -22,36 +22,8 @@ export function ScrollReveal() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      const heroIllustrations = gsap.utils.toArray<HTMLElement>(
-        ".cx-page-hero__art--legal-3d .cx-page-hero__illustration, .cx-page-hero__art--service-3d .cx-page-hero__illustration"
-      );
-      if (heroIllustrations.length) {
-        gsap.from(heroIllustrations, {
-          y: 16,
-          scale: 0.97,
-          duration: 0.6,
-          ease: "power2.out",
-          clearProps: "transform",
-        });
-      }
-
-      const secondaryIllustrations = gsap.utils.toArray<HTMLElement>(".cx-secondary-illustration");
-      secondaryIllustrations.forEach((el) => {
-        gsap.from(el, {
-          autoAlpha: 0,
-          y: 18,
-          duration: 0.55,
-          ease: "power2.out",
-          clearProps: "transform,opacity,visibility",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            once: true,
-            invalidateOnRefresh: true,
-          },
-        });
-      });
-
+      // Keep hero illustrations and showcase cards immediately visible (opacity: 1) so
+      // images load and paint without waiting for scroll triggers or hydration reveals.
       const groups = gsap.utils.toArray<HTMLElement>(REVEAL_GROUP_SELECTORS);
       groups.forEach((group) => {
         const items = Array.from(group.children).filter(
@@ -60,17 +32,15 @@ export function ScrollReveal() {
         if (!items.length) return;
 
         gsap.from(items, {
-          autoAlpha: 0,
-          y: 18,
-          duration: 0.55,
-          stagger: 0.06,
+          y: 10,
+          duration: 0.35,
+          stagger: 0.03,
           ease: "power2.out",
-          clearProps: "transform,opacity,visibility",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: group,
-            start: "top 86%",
+            start: "top 95%",
             once: true,
-            invalidateOnRefresh: true,
           },
         });
       });

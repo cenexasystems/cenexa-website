@@ -22,8 +22,8 @@ export function SelectedWorkSection() {
 
         {/* Description to project grid: 36px (32-40px range) */}
         <div className="cx-work-grid mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {HOMEPAGE_FEATURED_PROJECTS.map((project) => (
-            <ProjectShowcaseCard key={project.id} project={project} sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw" />
+          {HOMEPAGE_FEATURED_PROJECTS.map((project, index) => (
+            <ProjectShowcaseCard key={project.id} project={project} eager={index < 3} sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw" />
           ))}
         </div>
 

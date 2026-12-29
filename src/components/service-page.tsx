@@ -133,6 +133,7 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
                 alt={secondaryServiceVisuals.billingSoftware.alt}
                 width={1377}
                 height={1066}
+                unoptimized={secondaryServiceVisuals.billingSoftware.src.endsWith(".webp")}
                 sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 900px) 480px, (max-width: 1199px) 42vw, 480px"
                 className="cx-billing-operations__illustration w-full max-w-[480px] h-auto object-contain"
               />
@@ -151,6 +152,7 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
                   alt={secondaryServiceVisuals.whatsappChatbot.alt}
                   width={1448}
                   height={1086}
+                  unoptimized={secondaryServiceVisuals.whatsappChatbot.src.endsWith(".webp")}
                   sizes="(max-width: 767px) 92vw, (max-width: 1199px) 46vw, 480px"
                   className="cx-secondary-illustration w-full max-w-[460px] h-auto object-contain"
                 />
@@ -185,10 +187,12 @@ export async function ServicePage({ slug }: { slug: ServiceSlug }) {
                   : "cx-showcase-grid cx-showcase-grid--two"
               }
             >
-              {showcase.projects.map((project) => (
+              {showcase.projects.map((project, projectIndex) => (
                 <ProjectShowcaseCard
                   key={project.id}
                   project={project}
+                  priority={index === 0 && projectIndex < 2}
+                  eager={index === 0}
                   sizes={
                     showcase.layout === "three-col"
                       ? "(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"

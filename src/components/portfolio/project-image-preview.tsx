@@ -129,6 +129,7 @@ export function ProjectImagePreview({
             alt={imageAlt}
             width={dimensions.width}
             height={dimensions.height}
+            unoptimized={imageSrc.endsWith(".webp")}
             sizes="(max-width: 639px) calc(100vw - 36px), 96vw"
             onLoad={(event) => handleImageLoad(event.currentTarget)}
             className="h-auto max-h-[min(62dvh,720px)] w-full object-contain sm:max-h-[min(72dvh,820px)]"

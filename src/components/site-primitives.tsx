@@ -66,6 +66,8 @@ export function PageHero({
                 width={visual.width ?? 1024}
                 height={visual.height ?? 768}
                 priority
+                fetchPriority="high"
+                unoptimized={visual.src.endsWith(".webp")}
                 sizes={visual?.variant ? "(max-width: 1100px) min(92vw, 720px), (max-width: 1399px) 47vw, 680px" : "(max-width: 767px) 92vw, (max-width: 1199px) 46vw, 560px"}
                 className="cx-page-hero__illustration"
               />
