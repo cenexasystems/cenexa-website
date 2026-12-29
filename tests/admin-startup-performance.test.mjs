@@ -10,13 +10,15 @@ test("admin navigation does not prefetch the entire authenticated workspace", ()
   assert.match(sidebar, /href="\/admin" prefetch=\{false\}/);
 });
 
-test("dashboard startup uses one batched action and a light referral total", () => {
+test("dashboard startup renders batched overview and parallel analytics", () => {
   const page = read("src/app/admin/page.tsx");
   const bootstrap = read("src/lib/data/dashboard-bootstrap.ts");
   const metrics = read("src/lib/data/dashboard-metrics.ts");
   const overview = metrics.slice(metrics.indexOf("export async function getDashboardOverviewData"), metrics.indexOf("export async function getFinancialReportsData"));
 
-  assert.match(page, /await getDashboardBootstrapData\(/);
+  assert.match(page, /getDashboardBootstrapData\(/);
+  assert.match(page, /getDashboardSecondaryData\(/);
+  assert.match(page, /Promise\.allSettled\(/);
   assert.match(bootstrap, /Promise\.all\(/);
   assert.match(bootstrap, /getLegacyReferralPayablePaise\(/);
   assert.equal((metrics.match(/getInvoicesForExport\(/g) || []).length, 1);
@@ -43,8 +45,12 @@ test("dashboard page links do not start speculative protected page requests", ()
 
 test("dashboard embeds its first financial summary in the server response", () => {
   const page = read("src/app/admin/page.tsx");
-  assert.match(page, /await getDashboardBootstrapData\("COMBINED"/);
-  assert.match(page, /<AdminDashboardClient initialOverview=\{initialOverview\}/);
+  const client = read("src/app/admin/dashboard-client.tsx");
+  assert.match(page, /Promise\.allSettled\(/);
+  assert.match(page, /getDashboardBootstrapData\("COMBINED"/);
+  assert.match(page, /getDashboardSecondaryData\("COMBINED"/);
+  assert.match(page, /<AdminDashboardClient initialOverview=\{initialOverview\} initialSecondary=\{initialSecondary\}/);
+  assert.match(client, /initialSecondary\?\.cashAnalytics/);
 });
 
 test("invoice reference lookups are batched and related row reads run concurrently", () => {
